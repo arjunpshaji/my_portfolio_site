@@ -1,67 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:my_portfolio/providers/portfolio_provider.dart';
-import 'package:my_portfolio/theme/app_theme.dart';
+import 'package:my_portfolio/theme/app_colors.dart';
+import 'package:my_portfolio/theme/widgets/editorial_widgets.dart';
 import 'package:provider/provider.dart';
 
 class NameWidget extends StatelessWidget {
-  final String location;
   final bool isCompact;
 
-  const NameWidget({
-    super.key,
-    required this.location,
-    required this.isCompact,
-  });
+  const NameWidget({super.key, required this.isCompact});
 
   @override
   Widget build(BuildContext context) {
-    final colors = appColor(context);
     final name = context.select<PortfolioProvider, String>(
       (p) => p.profile?.fullName ?? 'Arjun P Shaji',
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 7,
-              height: 7,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: colors.accent,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                'Available for select roles · $location',
-                style: monoStyle(
-                  context,
-                  fontSize: 11.5,
-                  color: colors.mutedText,
-                  letterSpacing: 0.2,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 18),
-        Text(
-          name,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontSize: isCompact ? 38 : 56,
-            fontWeight: FontWeight.w800,
-            color: colors.primaryText,
-            letterSpacing: isCompact ? -1.2 : -1.9,
-            height: 1.05,
-          ),
-        ),
-      ],
+    // Always use warm bone inside DifferenceBlend so BlendMode.difference
+    // produces bone ink on obsidian (#0E0E0E) AND obsidian ink on bone
+    // (#EDEAE3), while vividly inverting over the vermilion hero portrait.
+    return EdgeToEdgeDisplay(
+      text: name,
+      color: AppColors.obsidian.bone,
+      maxHeight: isCompact ? 110 : 250,
+      alignment: Alignment.center,
     );
   }
 }

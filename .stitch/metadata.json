@@ -1,30 +1,25 @@
 {
   "projectId": "3833081134346712678",
   "title": "Arjun P Shaji — Portfolio Redesign",
+  "reference": "https://gojett.framer.website/",
   "designSystem": {
-    "assetId": "d1df427758c44bdeaad30241ec45c029",
-    "displayName": "Swiss Editorial Paper",
-    "colorMode": "LIGHT",
-    "primaryColor": "#1E4D3B",
-    "backgroundColor": "#F6F4EF",
-    "headlineFont": "MANROPE",
-    "bodyFont": "MANROPE",
-    "labelFont": "JETBRAINS_MONO"
+    "assetId": "680e6ea0195149bfbd6a2c514caba90b",
+    "displayName": "Obsidian Gallery",
+    "colorMode": "DARK",
+    "primaryColor": "#EDEAE3",
+    "backgroundColor": "#0E0E0E",
+    "accentColor": "#D9381E",
+    "headlineFont": "Sofia Sans Extra Condensed",
+    "bodyFont": "Martian Mono",
+    "labelFont": "Martian Mono"
   },
   "screens": [
     {
-      "id": "39a82a44ccbd4a7b8318f05a7b82bd94",
-      "title": "Arjun P Shaji — Portfolio",
+      "id": "5b59be65b1a64cbd9a9fd1e535cf3104",
+      "title": "Arjun P Shaji — Editorial Brutalist Portfolio",
       "deviceType": "DESKTOP",
-      "html": ".stitch/designs/desktop.html",
-      "screenshot": ".stitch/designs/desktop.png"
-    },
-    {
-      "id": "3650f187c5494d8f8b0a01a785389fbb",
-      "title": "Arjun P Shaji — Portfolio (Mobile)",
-      "deviceType": "MOBILE",
-      "html": ".stitch/designs/mobile.html",
-      "screenshot": ".stitch/designs/mobile.png"
+      "html": ".stitch/designs/brutalist-desktop.html",
+      "screenshot": ".stitch/designs/brutalist-desktop.png"
     }
   ]
 }

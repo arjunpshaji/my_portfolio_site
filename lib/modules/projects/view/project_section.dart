@@ -1,17 +1,25 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_portfolio/models/projects.dart';
 import 'package:my_portfolio/providers/portfolio_provider.dart';
 import 'package:my_portfolio/support/helper.dart';
 import 'package:my_portfolio/theme/app_theme.dart';
 import 'package:my_portfolio/theme/widgets/editorial_widgets.dart';
+import 'package:my_portfolio/theme/widgets/motion_primitives.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+/// `SELECTED WORK` brutalist cinema slabs separated by 1px hairline grids,
+/// featuring compact ~30%-smaller thumbnails with scroll parallax and tactile
+/// hover choreography.
 class ProjectsSection extends StatelessWidget {
-  const ProjectsSection({super.key});
+  final ValueListenable<double>? scrollOffset;
+
+  const ProjectsSection({super.key, this.scrollOffset});
 
   @override
   Widget build(BuildContext context) {
+    final colors = appColor(context);
     final projects = context.select<PortfolioProvider, List<Project>>(
       (p) => p.projects,
     );
@@ -19,30 +27,51 @@ class ProjectsSection extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isCompact = constraints.maxWidth < AppBreakpoints.compact;
-        final verticalPadding = isCompact ? 56.0 : 88.0;
 
         return Padding(
-          padding: EdgeInsets.symmetric(vertical: verticalPadding),
+          padding: const EdgeInsets.symmetric(horizontal: AppBreakpoints.gutter),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SectionRailHeader(index: '04', title: 'Selected Work'),
-              SizedBox(height: isCompact ? 32 : 48),
-              ...projects.asMap().entries.map((entry) {
-                final index = entry.key;
-                final project = entry.value;
-                final isLast = index == projects.length - 1;
-                return Padding(
-                  padding: EdgeInsets.only(
-                    bottom: isLast ? 0 : (isCompact ? 48 : 80),
-                  ),
-                  child: _EditorialProjectShowcase(
-                    project: project,
-                    imageOnLeft: index.isEven,
-                    isCompact: isCompact,
-                  ),
-                );
-              }),
+              // Monumental condensed display header with vertical mask wipe
+              ClippedMaskReveal(
+                scrollOffset: scrollOffset,
+                child: EdgeToEdgeDisplay(
+                  text: 'Selected Work',
+                  color: colors.bone,
+                  maxHeight: isCompact ? 88 : 148,
+                  alignment: Alignment.centerLeft,
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Tightly-butted hairline-framed cinema slabs
+              Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: colors.border, width: 1),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ...projects.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final project = entry.value;
+                      return ScrollReveal(
+                        scrollOffset: scrollOffset,
+                        delay: Duration(milliseconds: index * 90),
+                        child: _BrutalistProjectSlab(
+                          project: project,
+                          index: index,
+                          imageOnRight: index.isEven,
+                          isCompact: isCompact,
+                          scrollOffset: scrollOffset,
+                        ),
+                      );
+                    }),
+                    const _ArchiveLinkBar(),
+                  ],
+                ),
+              ),
             ],
           ),
         );
@@ -51,74 +80,186 @@ class ProjectsSection extends StatelessWidget {
   }
 }
 
-class _EditorialProjectShowcase extends StatefulWidget {
+class _BrutalistProjectSlab extends StatefulWidget {
   final Project project;
-  final bool imageOnLeft;
+  final int index;
+  final bool imageOnRight;
   final bool isCompact;
+  final ValueListenable<double>? scrollOffset;
 
-  const _EditorialProjectShowcase({
+  const _BrutalistProjectSlab({
     required this.project,
-    required this.imageOnLeft,
+    required this.index,
+    required this.imageOnRight,
     required this.isCompact,
+    this.scrollOffset,
   });
 
   @override
-  State<_EditorialProjectShowcase> createState() =>
-      _EditorialProjectShowcaseState();
+  State<_BrutalistProjectSlab> createState() => _BrutalistProjectSlabState();
 }
 
-class _EditorialProjectShowcaseState extends State<_EditorialProjectShowcase> {
+class _BrutalistProjectSlabState extends State<_BrutalistProjectSlab> {
   bool _isHovered = false;
 
   @override
   Widget build(BuildContext context) {
     final colors = appColor(context);
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final hoverDur = reducedMotion ? Duration.zero : MotionTokens.invert;
+    final indexStr = (widget.index + 1).toString().padLeft(2, '0');
+    final projectUrl = widget.project.projectUrl;
+    final isPubDev = projectUrl?.toLowerCase().contains('pub.dev') ?? false;
+    final categoryTag = isPubDev ? 'OPEN SOURCE PACKAGE' : 'PRODUCTION APP';
+    final primaryCta = isPubDev ? 'VIEW ON PUB.DEV' : 'LIVE APP';
+
     final techTags = widget.project.techStack
             ?.split(',')
-            .map((e) => e.trim())
+            .map((e) => e.trim().toUpperCase())
             .where((e) => e.isNotEmpty)
             .toList() ??
         [];
 
-    final projectUrl = widget.project.projectUrl;
-    final isPubDev = projectUrl?.toLowerCase().contains('pub.dev') ?? false;
-    final primaryCtaLabel = isPubDev ? 'View on pub.dev' : 'Live App';
-
-    final previewFrame = MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      cursor: projectUrl != null
-          ? SystemMouseCursors.click
-          : SystemMouseCursors.basic,
-      child: GestureDetector(
-        onTap: projectUrl != null ? () => launchAppUrl(projectUrl) : null,
-        child: Container(
-          padding: EdgeInsets.all(widget.isCompact ? 16 : 28),
-          decoration: BoxDecoration(
-            color: colors.surfaceMuted,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: _isHovered ? colors.primaryText.withValues(alpha: 0.25) : colors.border,
-              width: 1,
-            ),
-          ),
-          child: AspectRatio(
-            aspectRatio: 16 / 10,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: AnimatedScale(
-                scale: _isHovered ? 1.02 : 1.0,
-                duration: const Duration(milliseconds: 240),
-                curve: Curves.easeOutCubic,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    border: Border.all(color: colors.border, width: 1),
-                    borderRadius: BorderRadius.circular(4),
+    final infoPane = Padding(
+      padding: EdgeInsets.all(widget.isCompact ? 20 : 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedContainer(
+                    duration: hoverDur,
+                    curve: MotionTokens.easeOutQuintic,
+                    width: _isHovered ? 6 : 0,
+                    height: 6,
+                    margin: EdgeInsets.only(right: _isHovered ? 8 : 0),
+                    color: colors.accent,
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: _buildPreviewImage(),
+                  Flexible(
+                    child: Text(
+                      '$indexStr  ·  $categoryTag',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: monoStyle(
+                        context,
+                        fontSize: 10.5,
+                        color: _isHovered ? colors.bone : colors.mutedText,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              AnimatedSlide(
+                offset: _isHovered ? const Offset(0.015, 0) : Offset.zero,
+                duration: hoverDur,
+                curve: MotionTokens.easeOutQuintic,
+                child: Text(
+                  widget.project.title.toUpperCase(),
+                  style: displayStyle(
+                    context,
+                    fontSize: widget.isCompact ? 42 : 52,
+                    color: colors.bone,
+                    height: 0.88,
+                    letterSpacing: -0.4,
+                  ),
                 ),
+              ),
+              if (techTags.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  techTags.join('  ·  '),
+                  style: monoStyle(
+                    context,
+                    fontSize: 10.5,
+                    color: colors.mutedText,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 28),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Text(
+                  widget.project.description.replaceAll(r"\'", "'"),
+                  style: monoStyle(
+                    context,
+                    fontSize: 11.5,
+                    color: colors.bone.withValues(alpha: 0.85),
+                    letterSpacing: 0.0,
+                    height: 1.6,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  if (projectUrl != null && projectUrl.isNotEmpty)
+                    BrutalistButton(
+                      label: primaryCta,
+                      variant: BrutalistButtonVariant.filledBone,
+                      onPressed: () => launchAppUrl(projectUrl),
+                    ),
+                  BrutalistButton(
+                    label: 'SOURCE',
+                    variant: BrutalistButtonVariant.outlinedDark,
+                    onPressed: () =>
+                        launchAppUrl('https://github.com/arjunpshaji'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    // Compact thumbnail (~30% smaller than previous full-bleed slab width)
+    final mediaPane = Container(
+      color: colors.surface,
+      padding: EdgeInsets.symmetric(
+        horizontal: widget.isCompact ? 20 : 28,
+        vertical: widget.isCompact ? 24 : 32,
+      ),
+      alignment: Alignment.center,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: widget.isCompact ? 260 : 420),
+        child: AspectRatio(
+          aspectRatio: 16 / 10,
+          child: AnimatedContainer(
+            duration: hoverDur,
+            curve: MotionTokens.easeOutQuintic,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(
+                color: _isHovered ? colors.bone : colors.border,
+                width: 1,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: ScrollParallax(
+              scrollOffset: widget.scrollOffset,
+              maxShift: 8.0,
+              baseScale: 1.03,
+              child: AnimatedScale(
+                scale: _isHovered ? 1.05 : 1.0,
+                duration: reducedMotion ? Duration.zero : MotionTokens.cardZoom,
+                curve: MotionTokens.easeOutQuintic,
+                child: _buildPreviewImage(),
               ),
             ),
           ),
@@ -126,97 +267,71 @@ class _EditorialProjectShowcaseState extends State<_EditorialProjectShowcase> {
       ),
     );
 
-    final details = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (techTags.isNotEmpty) ...[
-          Text(
-            techTags.map((t) => t.toUpperCase()).join('  ·  '),
-            style: monoStyle(
-              context,
-              fontSize: 11,
-              color: colors.mutedText,
-              letterSpacing: 0.8,
+    return MouseRegion(
+      cursor: projectUrl != null
+          ? SystemMouseCursors.click
+          : SystemMouseCursors.basic,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        onTap: projectUrl != null ? () => launchAppUrl(projectUrl) : null,
+        child: Container(
+          decoration: BoxDecoration(
+            color: colors.background,
+            border: Border(
+              bottom: BorderSide(color: colors.border, width: 1),
             ),
           ),
-          const SizedBox(height: 12),
-        ],
-        Text(
-          widget.project.title,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontSize: widget.isCompact ? 24 : 28,
-            fontWeight: FontWeight.w700,
-            color: colors.primaryText,
-            letterSpacing: -0.6,
-            height: 1.2,
-          ),
-        ),
-        const SizedBox(height: 14),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
-          child: Text(
-            widget.project.description,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontSize: 15,
-              color: colors.secondaryText,
-              height: 1.62,
-            ),
-          ),
-        ),
-        const SizedBox(height: 24),
-        Wrap(
-          spacing: 18,
-          runSpacing: 12,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            if (projectUrl != null && projectUrl.isNotEmpty)
-              EditorialButton(
-                label: primaryCtaLabel,
-                trailingIcon: Icons.north_east_rounded,
-                variant: EditorialButtonVariant.primary,
-                minHeight: 40,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
+          child: widget.isCompact
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(color: colors.border, width: 1),
+                        ),
+                      ),
+                      child: mediaPane,
+                    ),
+                    infoPane,
+                  ],
+                )
+              : LayoutBuilder(
+                  builder: (context, rowConstraints) {
+                    // 50/50 split keeps the alternating rhythm while aligning
+                    // the 1px vertical hairline into a continuous spine.
+                    final dividerX = rowConstraints.maxWidth * 0.5;
+
+                    return Stack(
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: widget.imageOnRight
+                              ? [
+                                  Expanded(child: infoPane),
+                                  Expanded(child: mediaPane),
+                                ]
+                              : [
+                                  Expanded(child: mediaPane),
+                                  Expanded(child: infoPane),
+                                ],
+                        ),
+                        Positioned(
+                          top: 0,
+                          bottom: 0,
+                          left: dividerX,
+                          child: Container(
+                            width: 1,
+                            color: colors.border,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
-                onPressed: () => launchAppUrl(projectUrl),
-              ),
-            EditorialTextLink(
-              label: 'Source',
-              onPressed: () => launchAppUrl('https://github.com/arjunpshaji'),
-            ),
-          ],
         ),
-      ],
-    );
-
-    if (widget.isCompact) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          previewFrame,
-          const SizedBox(height: 24),
-          details,
-        ],
-      );
-    }
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: widget.imageOnLeft
-          ? [
-              Expanded(flex: 7, child: previewFrame),
-              const SizedBox(width: 56),
-              Expanded(flex: 5, child: details),
-            ]
-          : [
-              Expanded(flex: 5, child: details),
-              const SizedBox(width: 56),
-              Expanded(flex: 7, child: previewFrame),
-            ],
+      ),
     );
   }
 
@@ -255,12 +370,10 @@ class _EditorialProjectShowcaseState extends State<_EditorialProjectShowcase> {
     final source = _resolveBannerImage();
 
     if (source == null) {
-      return Center(
-        child: Icon(
-          Icons.layers_outlined,
-          color: colors.mutedText,
-          size: 36,
-        ),
+      return Container(
+        color: colors.surface,
+        alignment: Alignment.center,
+        child: Icon(Icons.layers_outlined, color: colors.mutedText, size: 36),
       );
     }
 
@@ -274,14 +387,14 @@ class _EditorialProjectShowcaseState extends State<_EditorialProjectShowcase> {
         loadingBuilder: (context, child, loadingProgress) {
           if (loadingProgress == null) return child;
           return Container(
-            color: colors.surfaceMuted,
+            color: colors.surface,
             alignment: Alignment.center,
             child: SizedBox(
               width: 80,
               child: LinearProgressIndicator(
-                minHeight: 2,
+                minHeight: 1.5,
                 backgroundColor: colors.border,
-                valueColor: AlwaysStoppedAnimation<Color>(colors.accent),
+                valueColor: AlwaysStoppedAnimation<Color>(colors.bone),
               ),
             ),
           );
@@ -290,23 +403,22 @@ class _EditorialProjectShowcaseState extends State<_EditorialProjectShowcase> {
       );
     }
 
-    // Use contain for crisp logo cards (pub.dev) and cover for app screenshots
-    final fit = source.contains('pub_dev') ? BoxFit.contain : BoxFit.cover;
+    final isPubLogo = source.contains('pub_dev');
+    final isInvoice = source.contains('invoice_builder');
     return Container(
-      color: colors.surface,
-      padding: source.contains('pub_dev')
-          ? const EdgeInsets.all(24)
-          : EdgeInsets.zero,
+      color: isInvoice ? const Color(0xFF0A362F) : Colors.white,
+      padding: isPubLogo
+          ? const EdgeInsets.all(20)
+          : (isInvoice ? const EdgeInsets.all(8) : EdgeInsets.zero),
       child: Image.asset(
         source,
-        fit: fit,
+        fit: (isPubLogo || isInvoice) ? BoxFit.contain : BoxFit.cover,
         errorBuilder: (_, __, ___) => _localFallbackAsset(),
       ),
     );
   }
 
   Widget _localFallbackAsset() {
-    final colors = appColor(context);
     final lowerTitle = widget.project.title.toLowerCase();
     if (lowerTitle.contains('invoice') || lowerTitle.contains('pdf')) {
       return Image.asset(
@@ -314,21 +426,89 @@ class _EditorialProjectShowcaseState extends State<_EditorialProjectShowcase> {
         fit: BoxFit.cover,
       );
     }
-    if (lowerTitle.contains('date') || lowerTitle.contains('simply')) {
-      return Container(
-        color: colors.surface,
-        padding: const EdgeInsets.all(24),
-        child: Image.asset(
-          'assets/images/pub_dev_bg.png',
-          fit: BoxFit.contain,
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.all(20),
+      child: Image.asset(
+        'assets/images/pub_dev_bg.png',
+        fit: BoxFit.contain,
+      ),
+    );
+  }
+}
+
+class _ArchiveLinkBar extends StatefulWidget {
+  const _ArchiveLinkBar();
+
+  @override
+  State<_ArchiveLinkBar> createState() => _ArchiveLinkBarState();
+}
+
+class _ArchiveLinkBarState extends State<_ArchiveLinkBar> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = appColor(context);
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        onTap: () => launchAppUrl('https://github.com/arjunpshaji'),
+        child: AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : MotionTokens.invert,
+          curve: MotionTokens.easeOutQuintic,
+          color: _isHovered ? colors.bone : colors.background,
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 28),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 16,
+            runSpacing: 8,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: AnimatedDefaultTextStyle(
+                      duration: MotionTokens.invert,
+                      curve: MotionTokens.easeOutQuintic,
+                      style: displayStyle(
+                        context,
+                        fontSize: 32,
+                        color: _isHovered ? colors.boneInk : colors.bone,
+                        height: 0.95,
+                      ),
+                      child: const Text(
+                        'VIEW GITHUB ARCHIVE',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  DiagonalArrowSlot(
+                    size: 22,
+                    color: _isHovered ? colors.boneInk : colors.bone,
+                    isHovered: _isHovered,
+                  ),
+                ],
+              ),
+              Text(
+                'REPOSITORIES & PACKAGES',
+                style: monoStyle(
+                  context,
+                  fontSize: 10.5,
+                  color: _isHovered ? colors.boneInk : colors.mutedText,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ],
+          ),
         ),
-      );
-    }
-    return Center(
-      child: Icon(
-        Icons.broken_image_outlined,
-        color: colors.mutedText,
-        size: 32,
       ),
     );
   }

@@ -1,10 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_portfolio/support/skill_logos.dart';
 import 'package:my_portfolio/theme/app_theme.dart';
 import 'package:my_portfolio/theme/widgets/editorial_widgets.dart';
+import 'package:my_portfolio/theme/widgets/motion_primitives.dart';
 
+/// Monumental kinetic condensed-display marquee + animated 4×3 architectural
+/// hairline toolkit matrix inspired by gojett.framer.website.
 class SkillsSection extends StatefulWidget {
-  const SkillsSection({super.key});
+  final ValueListenable<double>? scrollOffset;
+
+  const SkillsSection({super.key, this.scrollOffset});
 
   @override
   State<SkillsSection> createState() => _SkillsSectionState();
@@ -13,17 +19,18 @@ class SkillsSection extends StatefulWidget {
 class _SkillsSectionState extends State<SkillsSection> {
   String _selectedCategory = 'All';
 
-  static const List<String> _categories = [
-    'All',
-    'Mobile & Core',
-    'State Management',
-    'Backend & Cloud',
-    'Tools & Web',
+  static const List<({String id, String label})> _categories = [
+    (id: 'All', label: 'ALL'),
+    (id: 'Mobile & Core', label: 'MOBILE'),
+    (id: 'State Management', label: 'STATE'),
+    (id: 'Backend & Cloud', label: 'BACKEND'),
+    (id: 'Tools & Web', label: 'WEB'),
   ];
 
   @override
   Widget build(BuildContext context) {
     final colors = appColor(context);
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
 
     final filteredSkills = _selectedCategory == 'All'
         ? skillData
@@ -33,54 +40,93 @@ class _SkillsSectionState extends State<SkillsSection> {
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final isCompact = width < AppBreakpoints.compact;
-        final verticalPadding = isCompact ? 56.0 : 88.0;
-
-        final int columns = width >= AppBreakpoints.expanded
-            ? 4
-            : (width >= 600 ? 3 : 2);
+        final int columns =
+            width >= AppBreakpoints.expanded ? 4 : (width >= 600 ? 3 : 2);
 
         return Padding(
-          padding: EdgeInsets.symmetric(vertical: verticalPadding),
+          padding: EdgeInsets.only(
+            top: isCompact ? 72 : 120,
+            bottom: isCompact ? 72 : 112,
+          ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header + underlined text-tab filter bar
-              if (isCompact) ...[
-                const SectionRailHeader(index: '03', title: 'Toolkit'),
-                const SizedBox(height: 20),
-                _FilterTabBar(
-                  categories: _categories,
-                  selectedCategory: _selectedCategory,
-                  onSelected: (cat) => setState(() => _selectedCategory = cat),
+              // Kinetic edge-to-edge scrolling marquee (boosts on fast scroll)
+              DisplayMarquee(
+                text: 'FLUTTER  /  DART  /  CLEAN ARCHITECTURE  /  RIVERPOD  /  BLOC  /  ',
+                fontSize: isCompact ? 68 : 116,
+                scrollOffset: widget.scrollOffset,
+              ),
+              SizedBox(height: isCompact ? 40 : 64),
+
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppBreakpoints.gutter,
                 ),
-              ] else
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SectionRailHeader(index: '03', title: 'Toolkit'),
-                    const SizedBox(width: 24),
-                    Flexible(
-                      child: _FilterTabBar(
+                    // Label + sharp boxed filter tabs
+                    if (isCompact) ...[
+                      const BracketLabel(label: 'Toolkit · Core Stack'),
+                      const SizedBox(height: 16),
+                      _FilterBar(
                         categories: _categories,
-                        selectedCategory: _selectedCategory,
-                        onSelected: (cat) =>
-                            setState(() => _selectedCategory = cat),
+                        selectedId: _selectedCategory,
+                        onSelected: (id) =>
+                            setState(() => _selectedCategory = id),
+                      ),
+                    ] else
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          const BracketLabel(label: 'Toolkit · Core Stack'),
+                          const SizedBox(width: 24),
+                          Flexible(
+                            child: _FilterBar(
+                              categories: _categories,
+                              selectedId: _selectedCategory,
+                              onSelected: (id) =>
+                                  setState(() => _selectedCategory = id),
+                            ),
+                          ),
+                        ],
+                      ),
+                    const SizedBox(height: 18),
+
+                    // Contact-sheet hairline matrix with smooth filter transitions
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: colors.border, width: 1),
+                      ),
+                      child: AnimatedSwitcher(
+                        duration: reducedMotion
+                            ? Duration.zero
+                            : const Duration(milliseconds: 280),
+                        switchInCurve: MotionTokens.easeOutQuintic,
+                        switchOutCurve: Curves.easeInCubic,
+                        transitionBuilder: (child, animation) {
+                          return FadeTransition(
+                            opacity: animation,
+                            child: SlideTransition(
+                              position: Tween<Offset>(
+                                begin: const Offset(0, 0.03),
+                                end: Offset.zero,
+                              ).animate(animation),
+                              child: child,
+                            ),
+                          );
+                        },
+                        child: _ToolkitMatrix(
+                          key: ValueKey('$_selectedCategory-$columns'),
+                          skills: filteredSkills,
+                          columns: columns,
+                          isCompact: isCompact,
+                        ),
                       ),
                     ),
                   ],
-                ),
-              const SizedBox(height: 28),
-
-              // Hairline-bordered flat grid matrix
-              Container(
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  border: Border.all(color: colors.border, width: 1),
-                ),
-                child: _HairlineSkillMatrix(
-                  skills: filteredSkills,
-                  columns: columns,
                 ),
               ),
             ],
@@ -91,14 +137,14 @@ class _SkillsSectionState extends State<SkillsSection> {
   }
 }
 
-class _FilterTabBar extends StatelessWidget {
-  final List<String> categories;
-  final String selectedCategory;
+class _FilterBar extends StatelessWidget {
+  final List<({String id, String label})> categories;
+  final String selectedId;
   final ValueChanged<String> onSelected;
 
-  const _FilterTabBar({
+  const _FilterBar({
     required this.categories,
-    required this.selectedCategory,
+    required this.selectedId,
     required this.onSelected,
   });
 
@@ -107,55 +153,65 @@ class _FilterTabBar extends StatelessWidget {
     final colors = appColor(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: categories.map((cat) {
-          final isSelected = selectedCategory == cat;
-          return Padding(
-            padding: const EdgeInsets.only(right: 20),
-            child: InkWell(
-              onTap: () => onSelected(cat),
-              hoverColor: Colors.transparent,
-              splashColor: Colors.transparent,
-              highlightColor: Colors.transparent,
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 40),
-                alignment: Alignment.bottomCenter,
-                padding: const EdgeInsets.only(bottom: 8),
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border.all(color: colors.border, width: 1),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: categories.asMap().entries.map((entry) {
+            final i = entry.key;
+            final cat = entry.value;
+            final isSelected = selectedId == cat.id;
+            final isLast = i == categories.length - 1;
+
+            return InkWell(
+              onTap: () => onSelected(cat.id),
+              child: AnimatedContainer(
+                duration: MotionTokens.fast,
+                curve: MotionTokens.easeOutQuintic,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 9,
+                ),
                 decoration: BoxDecoration(
+                  color: isSelected ? colors.bone : Colors.transparent,
                   border: Border(
-                    bottom: BorderSide(
-                      color:
-                          isSelected ? colors.primaryText : Colors.transparent,
-                      width: 2,
-                    ),
+                    right: isLast
+                        ? BorderSide.none
+                        : BorderSide(color: colors.border, width: 1),
                   ),
                 ),
                 child: Text(
-                  cat,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontSize: 13.5,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? colors.primaryText : colors.mutedText,
+                  cat.label,
+                  style: monoStyle(
+                    context,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w500,
+                    color: isSelected ? colors.boneInk : colors.mutedText,
+                    letterSpacing: 0.6,
+                    height: 1.0,
                   ),
                 ),
               ),
-            ),
-          );
-        }).toList(),
+            );
+          }).toList(),
+        ),
       ),
     );
   }
 }
 
-class _HairlineSkillMatrix extends StatelessWidget {
+class _ToolkitMatrix extends StatelessWidget {
   final List<SkillLogos> skills;
   final int columns;
+  final bool isCompact;
 
-  const _HairlineSkillMatrix({
+  const _ToolkitMatrix({
+    super.key,
     required this.skills,
     required this.columns,
+    required this.isCompact,
   });
 
   @override
@@ -174,6 +230,7 @@ class _HairlineSkillMatrix extends StatelessWidget {
         rowChildren.add(
           Expanded(
             child: Container(
+              height: isCompact ? 128 : 156,
               decoration: BoxDecoration(
                 border: Border(
                   right: isLastCol
@@ -185,90 +242,111 @@ class _HairlineSkillMatrix extends StatelessWidget {
                 ),
               ),
               child: index < skills.length
-                  ? _SkillCell(skill: skills[index])
-                  : const SizedBox(height: 84),
+                  ? _MatrixCell(skill: skills[index])
+                  : const SizedBox.shrink(),
             ),
           ),
         );
       }
-      rows.add(
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: rowChildren,
-          ),
-        ),
-      );
+      rows.add(Row(children: rowChildren));
     }
 
     return Column(children: rows);
   }
 }
 
-class _SkillCell extends StatefulWidget {
+class _MatrixCell extends StatefulWidget {
   final SkillLogos skill;
 
-  const _SkillCell({required this.skill});
+  const _MatrixCell({required this.skill});
 
   @override
-  State<_SkillCell> createState() => _SkillCellState();
+  State<_MatrixCell> createState() => _MatrixCellState();
 }
 
-class _SkillCellState extends State<_SkillCell> {
+class _MatrixCellState extends State<_MatrixCell> {
   bool _isHovered = false;
 
   @override
   Widget build(BuildContext context) {
     final colors = appColor(context);
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final dur = reducedMotion ? Duration.zero : MotionTokens.fast;
+
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        curve: Curves.easeOutCubic,
-        color: _isHovered ? colors.surfaceMuted.withValues(alpha: 0.45) : colors.surface,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+        duration: dur,
+        curve: MotionTokens.easeOutQuintic,
+        color: _isHovered ? colors.surface : colors.background,
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            MonochromeAssetIcon(
-              assetPath: widget.skill.assetPath,
-              size: 20,
-              showColor: _isHovered,
-            ),
-            const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    widget.skill.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: colors.primaryText,
-                      height: 1.25,
-                    ),
+              child: Center(
+                child: AnimatedScale(
+                  scale: _isHovered ? 1.14 : 1.0,
+                  duration: dur,
+                  curve: MotionTokens.easeOutQuintic,
+                  child: MonochromeAssetIcon(
+                    assetPath: widget.skill.assetPath,
+                    size: 32,
+                    showColor: _isHovered,
+                    lightTint: true,
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    widget.skill.category,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: monoStyle(
-                      context,
-                      fontSize: 10.5,
-                      color: colors.mutedText,
-                      letterSpacing: 0.1,
-                      height: 1.3,
-                    ),
-                  ),
-                ],
+                ),
               ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedContainer(
+                      duration: dur,
+                      curve: MotionTokens.easeOutQuintic,
+                      width: _isHovered ? 5 : 0,
+                      height: 5,
+                      margin: EdgeInsets.only(right: _isHovered ? 6 : 0),
+                      color: colors.accent,
+                    ),
+                    Flexible(
+                      child: Text(
+                        widget.skill.title.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: monoStyle(
+                          context,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: colors.bone,
+                          letterSpacing: 0.4,
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  widget.skill.category.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: monoStyle(
+                    context,
+                    fontSize: 9.5,
+                    color: _isHovered
+                        ? colors.bone.withValues(alpha: 0.72)
+                        : colors.mutedText,
+                    letterSpacing: 0.35,
+                    height: 1.2,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

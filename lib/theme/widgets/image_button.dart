@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_portfolio/theme/app_theme.dart';
 import 'package:my_portfolio/theme/widgets/editorial_widgets.dart';
 
-/// Restrained hairline square icon button for social links.
+/// Sharp 0px-radius hairline social icon button for dark gallery canvas.
 class ImageButton extends StatefulWidget {
   final String assetPath;
   final VoidCallback onTap;
@@ -45,16 +45,16 @@ class _ImageButtonState extends State<ImageButton> {
         child: GestureDetector(
           onTap: widget.onTap,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
+            duration: const Duration(milliseconds: 140),
             curve: Curves.easeOutCubic,
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: _isHovered ? colors.surfaceMuted : colors.surface,
-              borderRadius: BorderRadius.circular(4),
+              color: _isHovered ? colors.surface : colors.background,
+              borderRadius: BorderRadius.zero,
               border: Border.all(
                 color: (_isHovered || _isFocused)
-                    ? colors.primaryText
+                    ? colors.bone
                     : colors.border,
                 width: 1,
               ),
@@ -64,6 +64,7 @@ class _ImageButtonState extends State<ImageButton> {
               assetPath: widget.assetPath,
               size: 18,
               showColor: _isHovered,
+              lightTint: true,
             ),
           ),
         ),

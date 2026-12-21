@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:my_portfolio/modules/home/home_page.dart';
 import 'package:my_portfolio/providers/portfolio_provider.dart';
 import 'package:my_portfolio/theme/app_theme.dart';
+import 'package:my_portfolio/theme/widgets/motion_primitives.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -26,6 +27,9 @@ Future<void> main() async {
         ChangeNotifierProvider(
           create: (_) => PortfolioProvider()..loadData(),
         ),
+        ChangeNotifierProvider(
+          create: (_) => ThemeController(),
+        ),
       ],
       child: const PortfolioApp(),
     ),
@@ -37,10 +41,18 @@ class PortfolioApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeMode = context.select<ThemeController?, ThemeMode>(
+      (c) => c?.mode ?? ThemeMode.dark,
+    );
+
     return MaterialApp(
       title: 'Arjun P Shaji',
       debugShowCheckedModeBanner: false,
-      theme: getAppTheme(context),
+      theme: getLightTheme(),
+      darkTheme: getDarkTheme(),
+      themeMode: themeMode,
+      themeAnimationDuration: const Duration(milliseconds: 420),
+      themeAnimationCurve: MotionTokens.easeOutQuintic,
       home: const HomePage(),
     );
   }

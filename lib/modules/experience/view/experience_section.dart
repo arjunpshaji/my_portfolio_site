@@ -1,91 +1,170 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:my_portfolio/models/experience.dart';
 import 'package:my_portfolio/providers/portfolio_provider.dart';
 import 'package:my_portfolio/theme/app_theme.dart';
 import 'package:my_portfolio/theme/widgets/editorial_widgets.dart';
+import 'package:my_portfolio/theme/widgets/motion_primitives.dart';
 import 'package:provider/provider.dart';
 
+/// High-contrast Warm Bone (`#EDEAE3`) surface inversion echoing
+/// gojett.framer.website's Journal section: full-row obsidian polarity flip on
+/// hover, subtle text micro-shift, circular `↗` fill inversion, and staggered
+/// scroll-reveal entrances.
 class ExperienceSection extends StatelessWidget {
-  const ExperienceSection({super.key});
+  final ValueListenable<double>? scrollOffset;
+
+  const ExperienceSection({super.key, this.scrollOffset});
 
   @override
   Widget build(BuildContext context) {
+    final colors = appColor(context);
     final experiences = context.select<PortfolioProvider, List<Experience>>(
       (p) => p.experiences,
     );
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isCompact = constraints.maxWidth < AppBreakpoints.compact;
-        final verticalPadding = isCompact ? 56.0 : 88.0;
+    return Container(
+      width: double.infinity,
+      color: colors.bone,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isCompact = constraints.maxWidth < AppBreakpoints.compact;
 
-        if (isCompact) {
           return Padding(
-            padding: EdgeInsets.symmetric(vertical: verticalPadding),
+            padding: EdgeInsets.fromLTRB(
+              AppBreakpoints.gutter,
+              isCompact ? 56 : 72,
+              AppBreakpoints.gutter,
+              isCompact ? 56 : 80,
+            ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SectionRailHeader(index: '02', title: 'Experience'),
-                const SizedBox(height: 28),
+                // Header row: condensed title left + monospace blurb right
+                ScrollReveal(
+                  scrollOffset: scrollOffset,
+                  child: isCompact
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'EXPERIENCE',
+                              style: displayStyle(
+                                context,
+                                fontSize: 56,
+                                color: colors.boneInk,
+                                height: 0.88,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Shipping production Flutter applications, IoT hardware bridges, and scalable mobile architectures.',
+                              style: monoStyle(
+                                context,
+                                fontSize: 11.5,
+                                color: colors.boneInk.withValues(alpha: 0.72),
+                                letterSpacing: 0.0,
+                                height: 1.55,
+                              ),
+                            ),
+                          ],
+                        )
+                      : Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'EXPERIENCE',
+                                style: displayStyle(
+                                  context,
+                                  fontSize: 80,
+                                  color: colors.boneInk,
+                                  height: 0.86,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 32),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 380),
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: Text(
+                                  'Shipping production Flutter applications, IoT hardware bridges, and scalable mobile architectures.',
+                                  textAlign: TextAlign.right,
+                                  style: monoStyle(
+                                    context,
+                                    fontSize: 11.5,
+                                    color:
+                                        colors.boneInk.withValues(alpha: 0.72),
+                                    letterSpacing: 0.0,
+                                    height: 1.55,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+                SizedBox(height: isCompact ? 32 : 44),
+
+                // Top hairline rule above rows
+                Container(height: 1, color: colors.borderOnBone),
+
+                // Staggered editorial rows with full-row dark polarity hover
                 ...experiences.asMap().entries.map(
-                      (entry) => _ExperienceLedgerRow(
-                        experience: entry.value,
-                        showTopBorder: entry.key > 0,
-                        isCompact: true,
+                      (entry) => ScrollReveal(
+                        scrollOffset: scrollOffset,
+                        delay: Duration(milliseconds: entry.key * 80),
+                        child: _ExperienceBoneRow(
+                          experience: entry.value,
+                          initiallyExpanded: entry.key == 0,
+                          isCompact: isCompact,
+                        ),
                       ),
                     ),
               ],
             ),
           );
-        }
-
-        return Padding(
-          padding: EdgeInsets.symmetric(vertical: verticalPadding),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Expanded(
-                flex: 4,
-                child: SectionRailHeader(index: '02', title: 'Experience'),
-              ),
-              const SizedBox(width: 48),
-              Expanded(
-                flex: 8,
-                child: Column(
-                  children: experiences.asMap().entries.map(
-                        (entry) => _ExperienceLedgerRow(
-                          experience: entry.value,
-                          showTopBorder: entry.key > 0,
-                          isCompact: false,
-                        ),
-                      ).toList(),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+        },
+      ),
     );
   }
 }
 
-class _ExperienceLedgerRow extends StatelessWidget {
+class _ExperienceBoneRow extends StatefulWidget {
   final Experience experience;
-  final bool showTopBorder;
+  final bool initiallyExpanded;
   final bool isCompact;
 
-  const _ExperienceLedgerRow({
+  const _ExperienceBoneRow({
     required this.experience,
-    required this.showTopBorder,
+    required this.initiallyExpanded,
     required this.isCompact,
   });
 
   @override
+  State<_ExperienceBoneRow> createState() => _ExperienceBoneRowState();
+}
+
+class _ExperienceBoneRowState extends State<_ExperienceBoneRow> {
+  late bool _isExpanded;
+  bool _isHovered = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _isExpanded = widget.initiallyExpanded;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = appColor(context);
-    final isPresent = experience.period.toLowerCase().contains('present');
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final dur = reducedMotion ? Duration.zero : MotionTokens.rowReveal;
+    final isPresent = widget.experience.period.toLowerCase().contains('present');
 
-    String role = experience.title;
+    String role = widget.experience.title;
     String? company;
     if (role.contains(' - ')) {
       final parts = role.split(' - ');
@@ -97,153 +176,252 @@ class _ExperienceLedgerRow extends StatelessWidget {
       company = parts.sublist(1).join('@').trim();
     }
 
-    final bulletLines = experience.description
+    final headline = company != null && company.isNotEmpty
+        ? '$role — $company'
+        : role;
+
+    final bulletLines = widget.experience.description
         .split('\n')
         .map((l) => l.trim())
         .where((l) => l.isNotEmpty)
         .map((l) => l.startsWith('•') ? l.substring(1).trim() : l)
         .toList();
 
-    final dateBlock = isCompact
-        ? Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                experience.period,
-                style: monoStyle(
-                  context,
-                  fontSize: 12,
-                  color: colors.mutedText,
-                ),
-              ),
-              if (isPresent) const CurrentTag(),
-            ],
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                experience.period,
-                style: monoStyle(
-                  context,
-                  fontSize: 12,
-                  color: colors.mutedText,
-                ),
-              ),
-              if (isPresent) ...[
-                const SizedBox(height: 8),
-                const CurrentTag(),
-              ],
-            ],
-          );
+    final summaryLine = bulletLines.isNotEmpty ? bulletLines.first : '';
 
-    final contentBlock = Column(
+    final fgPrimary = _isHovered ? colors.bone : colors.boneInk;
+    final fgMuted = _isHovered
+        ? colors.bone.withValues(alpha: 0.72)
+        : colors.boneInk.withValues(alpha: 0.68);
+    final fgBody = _isHovered
+        ? colors.bone.withValues(alpha: 0.88)
+        : colors.boneInk.withValues(alpha: 0.76);
+
+    final periodWidget = Wrap(
+      spacing: 8,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        AnimatedDefaultTextStyle(
+          duration: dur,
+          curve: MotionTokens.easeOutQuintic,
+          style: monoStyle(
+            context,
+            fontSize: 11,
+            color: fgMuted,
+            letterSpacing: 0.3,
+          ),
+          child: Text(widget.experience.period.toUpperCase()),
+        ),
+        if (isPresent)
+          AnimatedContainer(
+            duration: dur,
+            curve: MotionTokens.easeOutQuintic,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            color: _isHovered ? colors.accent : colors.boneInk,
+            child: Text(
+              'CURRENT',
+              style: monoStyle(
+                context,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w500,
+                color: colors.bone,
+                letterSpacing: 0.5,
+                height: 1.2,
+              ),
+            ),
+          ),
+      ],
+    );
+
+    final mainDetails = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        RichText(
-          text: TextSpan(
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontSize: 16,
-              height: 1.35,
-              color: colors.primaryText,
+        AnimatedSlide(
+          offset: _isHovered ? const Offset(0.008, -0.04) : Offset.zero,
+          duration: dur,
+          curve: MotionTokens.easeOutQuintic,
+          child: AnimatedDefaultTextStyle(
+            duration: dur,
+            curve: MotionTokens.easeOutQuintic,
+            style: displayStyle(
+              context,
+              fontSize: widget.isCompact ? 30 : 38,
+              color: fgPrimary,
+              height: 0.94,
+              letterSpacing: -0.2,
             ),
-            children: [
-              TextSpan(
-                text: role,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              if (company != null && company.isNotEmpty) ...[
-                TextSpan(
-                  text: '  ·  ',
-                  style: TextStyle(
-                    color: colors.mutedText,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                TextSpan(
-                  text: company,
-                  style: TextStyle(
-                    color: colors.mutedText,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ],
+            child: Text(headline.toUpperCase()),
           ),
         ),
-        const SizedBox(height: 12),
-        ...bulletLines.map(
-          (line) => Padding(
-            padding: const EdgeInsets.only(bottom: 7),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 9, right: 10),
-                  child: Container(
-                    width: 4,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: colors.mutedText,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    line,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontSize: 14,
-                      color: colors.secondaryText,
-                      height: 1.55,
-                    ),
-                  ),
-                ),
-              ],
+        const SizedBox(height: 10),
+        AnimatedCrossFade(
+          duration: reducedMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 260),
+          firstCurve: MotionTokens.easeOutQuintic,
+          secondCurve: MotionTokens.easeOutQuintic,
+          sizeCurve: MotionTokens.easeOutQuintic,
+          crossFadeState: _isExpanded
+              ? CrossFadeState.showSecond
+              : CrossFadeState.showFirst,
+          firstChild: AnimatedDefaultTextStyle(
+            duration: dur,
+            curve: MotionTokens.easeOutQuintic,
+            style: monoStyle(
+              context,
+              fontSize: 11.5,
+              color: fgBody,
+              letterSpacing: 0.0,
+              height: 1.55,
             ),
+            child: Text(summaryLine),
+          ),
+          secondChild: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: bulletLines.map((line) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 7, right: 10),
+                      child: AnimatedContainer(
+                        duration: dur,
+                        width: 4,
+                        height: 4,
+                        color: fgPrimary,
+                      ),
+                    ),
+                    Expanded(
+                      child: AnimatedDefaultTextStyle(
+                        duration: dur,
+                        curve: MotionTokens.easeOutQuintic,
+                        style: monoStyle(
+                          context,
+                          fontSize: 11.5,
+                          color: fgBody,
+                          letterSpacing: 0.0,
+                          height: 1.55,
+                        ),
+                        child: Text(line),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
           ),
         ),
       ],
     );
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.only(
-        top: showTopBorder ? 28 : 0,
-        bottom: 28,
-      ),
-      decoration: showTopBorder
-          ? BoxDecoration(
-              border: Border(
-                top: BorderSide(color: colors.border, width: 1),
-              ),
-            )
-          : null,
-      child: isCompact
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                dateBlock,
-                const SizedBox(height: 10),
-                contentBlock,
-              ],
-            )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: 196,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: dateBlock,
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        onTap: () => setState(() => _isExpanded = !_isExpanded),
+        behavior: HitTestBehavior.opaque,
+        child: ClipRect(
+          child: Stack(
+            children: [
+              // Subtle dark polarity backdrop scaling 1.06 -> 1.0 on hover
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: AnimatedOpacity(
+                    opacity: _isHovered ? 1.0 : 0.0,
+                    duration: dur,
+                    curve: MotionTokens.easeOutQuintic,
+                    child: AnimatedScale(
+                      scale: _isHovered ? 1.0 : 1.06,
+                      duration: reducedMotion
+                          ? Duration.zero
+                          : const Duration(milliseconds: 420),
+                      curve: MotionTokens.easeOutQuintic,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              colors.boneInk,
+                              Color.lerp(colors.boneInk, colors.surface, 0.14) ??
+                                  colors.boneInk,
+                              colors.boneInk,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(width: 24),
-                Expanded(child: contentBlock),
-              ],
-            ),
+              ),
+              AnimatedContainer(
+                duration: dur,
+                curve: MotionTokens.easeOutQuintic,
+                padding: EdgeInsets.symmetric(
+                  horizontal: _isHovered ? 16 : 0,
+                  vertical: widget.isCompact ? 22 : 28,
+                ),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: _isHovered ? colors.borderStrong : colors.borderOnBone,
+                      width: 1,
+                    ),
+                  ),
+                ),
+                child: widget.isCompact
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Expanded(child: periodWidget),
+                              const SizedBox(width: 12),
+                              CircularArrowButton(
+                                onBone: true,
+                                isExpanded: _isExpanded,
+                                isRowHovered: _isHovered,
+                                onPressed: () =>
+                                    setState(() => _isExpanded = !_isExpanded),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          mainDetails,
+                        ],
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: 240,
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: periodWidget,
+                            ),
+                          ),
+                          const SizedBox(width: 32),
+                          Expanded(child: mainDetails),
+                          const SizedBox(width: 28),
+                          CircularArrowButton(
+                            onBone: true,
+                            isExpanded: _isExpanded,
+                            isRowHovered: _isHovered,
+                            onPressed: () =>
+                                setState(() => _isExpanded = !_isExpanded),
+                          ),
+                        ],
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -41,6 +41,12 @@ flutter:
     - .env
 
   fonts:
+    - family: SofiaSansExtraCondensed
+      fonts:
+        - asset: assets/fonts/SofiaSansExtraCondensed.ttf
+    - family: MartianMono
+      fonts:
+        - asset: assets/fonts/MartianMono.ttf
     - family: Caveat
       fonts:
         - asset: assets/fonts/Caveat-Bold.ttf

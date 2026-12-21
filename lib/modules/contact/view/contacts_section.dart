@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:my_portfolio/models/social_links.dart';
@@ -6,12 +7,13 @@ import 'package:my_portfolio/support/helper.dart';
 import 'package:my_portfolio/theme/app_theme.dart';
 import 'package:my_portfolio/theme/widgets/editorial_widgets.dart';
 import 'package:my_portfolio/theme/widgets/image_button.dart';
+import 'package:my_portfolio/theme/widgets/motion_primitives.dart';
 import 'package:provider/provider.dart';
 
 class SocialLinksBar extends StatelessWidget {
   final bool centered;
 
-  const SocialLinksBar({super.key, this.centered = false});
+  const SocialLinksBar({super.key, this.centered = true});
 
   @override
   Widget build(BuildContext context) {
@@ -48,11 +50,15 @@ class SocialLinksBar extends StatelessWidget {
   }
 }
 
+/// Monumental centered `LET'S TALK` CTA block on Obsidian canvas.
 class ContactSection extends StatelessWidget {
-  const ContactSection({super.key});
+  final ValueListenable<double>? scrollOffset;
+
+  const ContactSection({super.key, this.scrollOffset});
 
   @override
   Widget build(BuildContext context) {
+    final colors = appColor(context);
     final email = context.select<PortfolioProvider, String>(
       (p) => p.profile?.email ?? 'imarjunpshaji@gmail.com',
     );
@@ -63,43 +69,41 @@ class ContactSection extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isCompact = constraints.maxWidth < AppBreakpoints.compact;
-        final verticalPadding = isCompact ? 56.0 : 88.0;
-
-        final body = _ContactContent(
-          email: email,
-          location: location,
-          isCompact: isCompact,
-        );
-
-        if (isCompact) {
-          return Padding(
-            padding: EdgeInsets.symmetric(vertical: verticalPadding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SectionRailHeader(index: '05', title: 'Contact'),
-                const SizedBox(height: 24),
-                body,
-              ],
-            ),
-          );
-        }
 
         return Padding(
-          padding: EdgeInsets.symmetric(vertical: verticalPadding),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Expanded(
-                flex: 4,
-                child: SectionRailHeader(index: '05', title: 'Contact'),
-              ),
-              const SizedBox(width: 48),
-              Expanded(
-                flex: 8,
-                child: body,
-              ),
-            ],
+          padding: EdgeInsets.symmetric(
+            horizontal: AppBreakpoints.gutter,
+            vertical: isCompact ? 64 : 112,
+          ),
+          child: ScrollReveal(
+            scrollOffset: scrollOffset,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                ClippedMaskReveal(
+                  scrollOffset: scrollOffset,
+                  child: EdgeToEdgeDisplay(
+                    text: "LET'S TALK",
+                    color: colors.bone,
+                    maxHeight: isCompact ? 96 : 168,
+                    alignment: Alignment.center,
+                  ),
+                ),
+                SizedBox(height: isCompact ? 24 : 32),
+                _EmailStrip(email: email, isCompact: isCompact),
+                const SizedBox(height: 18),
+                Text(
+                  '${location.toUpperCase()}  ·  REMOTE WORLDWIDE',
+                  textAlign: TextAlign.center,
+                  style: monoStyle(
+                    context,
+                    fontSize: 10.5,
+                    color: colors.mutedText,
+                    letterSpacing: 0.65,
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -107,75 +111,17 @@ class ContactSection extends StatelessWidget {
   }
 }
 
-class _ContactContent extends StatelessWidget {
-  final String email;
-  final String location;
-  final bool isCompact;
-
-  const _ContactContent({
-    required this.email,
-    required this.location,
-    required this.isCompact,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = appColor(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Start a conversation.',
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontSize: isCompact ? 30 : 40,
-            fontWeight: FontWeight.w800,
-            color: colors.primaryText,
-            letterSpacing: -1.1,
-            height: 1.12,
-          ),
-        ),
-        const SizedBox(height: 14),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: Text(
-            'Open to senior Flutter roles, architecture consulting, or freelance builds. Write directly or connect on GitHub and LinkedIn.',
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontSize: 16,
-              color: colors.secondaryText,
-              height: 1.6,
-            ),
-          ),
-        ),
-        const SizedBox(height: 28),
-        _EmailBox(email: email, isCompact: isCompact),
-        const SizedBox(height: 18),
-        Text(
-          '$location · Available for remote work',
-          style: monoStyle(
-            context,
-            fontSize: 12,
-            color: colors.mutedText,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _EmailBox extends StatefulWidget {
+class _EmailStrip extends StatefulWidget {
   final String email;
   final bool isCompact;
 
-  const _EmailBox({required this.email, required this.isCompact});
+  const _EmailStrip({required this.email, required this.isCompact});
 
   @override
-  State<_EmailBox> createState() => _EmailBoxState();
+  State<_EmailStrip> createState() => _EmailStripState();
 }
 
-class _EmailBoxState extends State<_EmailBox> {
+class _EmailStripState extends State<_EmailStrip> {
   bool _isCopied = false;
 
   void _copyEmail() {
@@ -193,83 +139,132 @@ class _EmailBoxState extends State<_EmailBox> {
     final colors = appColor(context);
 
     final emailText = SelectableText(
-      widget.email,
+      widget.email.toUpperCase(),
       style: monoStyle(
         context,
-        fontSize: 13.5,
+        fontSize: 11.5,
         fontWeight: FontWeight.w500,
-        color: colors.primaryText,
-        letterSpacing: 0.1,
+        color: colors.bone,
+        letterSpacing: 0.5,
       ),
     );
 
-    final copyButton = EditorialButton(
-      label: _isCopied ? 'Copied' : 'Copy',
-      leadingIcon: _isCopied ? Icons.check_rounded : Icons.copy_rounded,
-      variant: _isCopied
-          ? EditorialButtonVariant.subtle
-          : EditorialButtonVariant.secondary,
-      minHeight: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      onPressed: _copyEmail,
-    );
-
-    final sendButton = EditorialButton(
-      label: 'Send Email',
-      variant: EditorialButtonVariant.primary,
-      minHeight: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      onPressed: () => launchAppUrl('mailto:${widget.email}'),
-    );
-
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 560),
-      child: Container(
+    if (widget.isCompact) {
+      return Container(
         width: double.infinity,
-        padding: EdgeInsets.all(widget.isCompact ? 16 : 14),
         decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(
-            color: _isCopied ? colors.accent : colors.border,
-            width: 1,
-          ),
+          border: Border.all(color: colors.borderStrong, width: 1),
         ),
-        child: widget.isCompact
-            ? Column(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: colors.border, width: 1),
+                ),
+              ),
+              alignment: Alignment.center,
+              child: emailText,
+            ),
+            IntrinsicHeight(
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    'DIRECT EMAIL',
-                    style: monoStyle(
-                      context,
-                      fontSize: 10.5,
-                      color: colors.mutedText,
-                      letterSpacing: 0.8,
+                  Expanded(
+                    child: InkWell(
+                      onTap: _copyEmail,
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 44),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          border: Border(
+                            right: BorderSide(color: colors.border, width: 1),
+                          ),
+                        ),
+                        child: Text(
+                          _isCopied ? 'COPIED' : 'COPY',
+                          style: monoStyle(
+                            context,
+                            fontSize: 11,
+                            color: _isCopied ? colors.accent : colors.bone,
+                            letterSpacing: 0.6,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  emailText,
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(child: copyButton),
-                      const SizedBox(width: 10),
-                      Expanded(child: sendButton),
-                    ],
+                  Expanded(
+                    child: BrutalistButton(
+                      label: 'SEND EMAIL',
+                      variant: BrutalistButtonVariant.filledBone,
+                      minHeight: 44,
+                      onPressed: () => launchAppUrl('mailto:${widget.email}'),
+                    ),
                   ),
                 ],
-              )
-            : Row(
-                children: [
-                  const SizedBox(width: 8),
-                  Expanded(child: emailText),
-                  const SizedBox(width: 12),
-                  copyButton,
-                  const SizedBox(width: 8),
-                  sendButton,
-                ],
               ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: colors.borderStrong, width: 1),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                border: Border(
+                  right: BorderSide(color: colors.border, width: 1),
+                ),
+              ),
+              child: emailText,
+            ),
+            InkWell(
+              onTap: _copyEmail,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  border: Border(
+                    right: BorderSide(color: colors.border, width: 1),
+                  ),
+                ),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  child: Text(
+                    _isCopied ? '■ COPIED' : 'COPY',
+                    key: ValueKey(_isCopied),
+                    style: monoStyle(
+                      context,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: _isCopied ? colors.accent : colors.bone,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            BrutalistButton(
+              label: 'SEND EMAIL',
+              variant: BrutalistButtonVariant.filledBone,
+              minHeight: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+              onPressed: () => launchAppUrl('mailto:${widget.email}'),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,114 +1,183 @@
+import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:my_portfolio/models/projects.dart';
 import 'package:my_portfolio/providers/portfolio_provider.dart';
-import 'package:my_portfolio/support/helper.dart';
 import 'package:my_portfolio/theme/app_theme.dart';
 import 'package:my_portfolio/theme/widgets/editorial_widgets.dart';
+import 'package:my_portfolio/theme/widgets/motion_primitives.dart';
 import 'package:provider/provider.dart';
 
+/// Fixed 64px frosted-glass architectural navbar (`#0E0E0EB8` + 16px blur)
+/// with vertical dual-text slot-roll links matching gojett.framer.website.
 class NavbarWidget extends StatelessWidget {
   final ValueChanged<int> onSectionSelected;
+  final ValueListenable<double>? scrollProgress;
 
-  const NavbarWidget({super.key, required this.onSectionSelected});
+  const NavbarWidget({
+    super.key,
+    required this.onSectionSelected,
+    this.scrollProgress,
+  });
 
   @override
   Widget build(BuildContext context) {
     final colors = appColor(context);
-    final cvUrl = context.select<PortfolioProvider, String?>(
-      (p) => p.profile?.cvUrl,
-    );
     final name = context.select<PortfolioProvider, String>(
       (p) => p.profile?.fullName ?? 'Arjun P Shaji',
     );
+    final latestProject = context.select<PortfolioProvider, Project?>(
+      (p) => p.projects.isNotEmpty ? p.projects.last : null,
+    );
+    final isDark = context.select<ThemeController?, bool>(
+      (c) => c?.isDark ?? true,
+    );
+    final themeController = context.read<ThemeController?>();
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: colors.background.withValues(alpha: 0.96),
-        border: Border(
-          bottom: BorderSide(color: colors.border, width: 1),
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppBreakpoints.contentMaxWidth,
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: colors.background.withValues(alpha: 0.72),
+            border: Border(
+              bottom: BorderSide(color: colors.border, width: 1),
             ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isCompact = constraints.maxWidth < AppBreakpoints.compact;
-                final horizontalPadding = isCompact ? 24.0 : 48.0;
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: Stack(
+              alignment: Alignment.bottomCenter,
+              children: [
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isCompact =
+                        constraints.maxWidth < AppBreakpoints.compact;
+                    final showFeaturedCell = constraints.maxWidth >= 1040;
 
-                return Container(
-                  height: 68,
-                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _BrandWordmark(
-                        name: name,
-                        onTap: () => onSectionSelected(0),
-                      ),
-                      if (!isCompact)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _NavTextItem(
-                              label: 'About',
-                              onTap: () => onSectionSelected(1),
+                    return SizedBox(
+                      height: 64,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Brand wordmark cell
+                          Flexible(
+                            child: _NavBoxCell(
+                              rightBorder: true,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: isCompact ? 16 : 24,
+                              ),
+                              onTap: () => onSectionSelected(0),
+                              child: Text(
+                                name.toUpperCase(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: displayStyle(
+                                  context,
+                                  fontSize: isCompact ? 22 : 24,
+                                  height: 1.0,
+                                  letterSpacing: 0.2,
+                                ),
+                              ),
                             ),
-                            _NavTextItem(
-                              label: 'Experience',
+                          ),
+
+                          const Spacer(),
+
+                          if (!isCompact) ...[
+                            if (showFeaturedCell && latestProject != null)
+                              _FeaturedWorkCell(
+                                projectTitle: latestProject.title,
+                                onTap: () => onSectionSelected(2),
+                              ),
+                            _NavLinkCell(
+                              label: 'WORK',
                               onTap: () => onSectionSelected(2),
                             ),
-                            _NavTextItem(
-                              label: 'Skills',
-                              onTap: () => onSectionSelected(3),
+                            _NavLinkCell(
+                              label: 'ABOUT',
+                              onTap: () => onSectionSelected(1),
                             ),
-                            _NavTextItem(
-                              label: 'Projects',
+                            _NavLinkCell(
+                              label: 'EXPERIENCE',
                               onTap: () => onSectionSelected(4),
                             ),
-                            _NavTextItem(
-                              label: 'Contact',
+                            _NavLinkCell(
+                              label: 'CONTACT',
+                              leftBorder: true,
                               onTap: () => onSectionSelected(5),
                             ),
-                            const SizedBox(width: 16),
-                            EditorialButton(
-                              label: 'Resume',
-                              variant: EditorialButtonVariant.secondary,
-                              minHeight: 36,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 8,
+                            if (themeController != null)
+                              Container(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 16),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  border: Border(
+                                    left: BorderSide(
+                                      color: colors.border,
+                                      width: 1,
+                                    ),
+                                  ),
+                                ),
+                                child: EditorialLightSwitch(
+                                  isDark: isDark,
+                                  onToggle: themeController.toggle,
+                                ),
                               ),
-                              onPressed: () {
-                                if (cvUrl != null && cvUrl.isNotEmpty) {
-                                  launchAppUrl(cvUrl);
-                                }
-                              },
+                          ] else ...[
+                            if (themeController != null)
+                              Container(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  border: Border(
+                                    left: BorderSide(
+                                      color: colors.border,
+                                      width: 1,
+                                    ),
+                                  ),
+                                ),
+                                child: EditorialLightSwitch(
+                                  isDark: isDark,
+                                  onToggle: themeController.toggle,
+                                ),
+                              ),
+                            _NavBoxCell(
+                              leftBorder: true,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 20),
+                              onTap: () => _openMobileMenu(context, name),
+                              child: Text(
+                                'MENU',
+                                style: monoStyle(
+                                  context,
+                                  fontSize: 11,
+                                  color: colors.bone,
+                                  letterSpacing: 0.8,
+                                ),
+                              ),
                             ),
                           ],
-                        )
-                      else
-                        IconButton(
-                          tooltip: 'Open navigation menu',
-                          icon: Icon(
-                            Icons.menu_rounded,
-                            color: colors.primaryText,
-                            size: 24,
-                          ),
-                          constraints: const BoxConstraints(
-                            minWidth: 44,
-                            minHeight: 44,
-                          ),
-                          onPressed: () => _openMobileMenu(context, cvUrl),
-                        ),
-                    ],
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                if (scrollProgress != null)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: ScrollProgressBar(
+                      scrollProgress: scrollProgress!,
+                      color: colors.accent,
+                      height: 2,
+                    ),
                   ),
-                );
-              },
+              ],
             ),
           ),
         ),
@@ -116,88 +185,91 @@ class NavbarWidget extends StatelessWidget {
     );
   }
 
-  void _openMobileMenu(BuildContext context, String? cvUrl) {
+  void _openMobileMenu(BuildContext context, String name) {
     final colors = appColor(context);
 
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: colors.background,
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-        side: BorderSide(color: colors.border, width: 1),
+      shape: Border(
+        top: BorderSide(color: colors.borderStrong, width: 1),
       ),
       builder: (ctx) {
         return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 3,
-                    margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(
-                      color: colors.border,
-                      borderRadius: BorderRadius.circular(2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: colors.border, width: 1),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '[ NAVIGATION ]',
+                      style: monoStyle(context, fontSize: 11),
                     ),
-                  ),
+                    IconButton(
+                      icon: Icon(
+                        Icons.close_rounded,
+                        color: colors.bone,
+                        size: 20,
+                      ),
+                      onPressed: () => Navigator.pop(ctx),
+                      padding: EdgeInsets.zero,
+                      constraints:
+                          const BoxConstraints(minWidth: 36, minHeight: 36),
+                    ),
+                  ],
                 ),
-                _MobileMenuRow(
-                  index: '01',
-                  label: 'About',
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    onSectionSelected(1);
-                  },
-                ),
-                _MobileMenuRow(
-                  index: '02',
-                  label: 'Experience',
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    onSectionSelected(2);
-                  },
-                ),
-                _MobileMenuRow(
-                  index: '03',
-                  label: 'Toolkit',
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    onSectionSelected(3);
-                  },
-                ),
-                _MobileMenuRow(
-                  index: '04',
-                  label: 'Selected Work',
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    onSectionSelected(4);
-                  },
-                ),
-                _MobileMenuRow(
-                  index: '05',
-                  label: 'Contact',
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    onSectionSelected(5);
-                  },
-                ),
-                if (cvUrl != null && cvUrl.isNotEmpty) ...[
-                  const SizedBox(height: 20),
-                  EditorialButton(
-                    label: 'Download CV',
-                    variant: EditorialButtonVariant.primary,
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      launchAppUrl(cvUrl);
-                    },
-                  ),
-                ],
-              ],
-            ),
+              ),
+              _MobileMenuRow(
+                index: '01',
+                label: 'ABOUT',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  onSectionSelected(1);
+                },
+              ),
+              _MobileMenuRow(
+                index: '02',
+                label: 'WORK',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  onSectionSelected(2);
+                },
+              ),
+              _MobileMenuRow(
+                index: '03',
+                label: 'TOOLKIT',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  onSectionSelected(3);
+                },
+              ),
+              _MobileMenuRow(
+                index: '04',
+                label: 'EXPERIENCE',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  onSectionSelected(4);
+                },
+              ),
+              _MobileMenuRow(
+                index: '05',
+                label: 'CONTACT',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  onSectionSelected(5);
+                },
+              ),
+            ],
           ),
         );
       },
@@ -205,84 +277,166 @@ class NavbarWidget extends StatelessWidget {
   }
 }
 
-class _BrandWordmark extends StatelessWidget {
-  final String name;
+class _NavBoxCell extends StatefulWidget {
+  final Widget child;
   final VoidCallback onTap;
+  final EdgeInsetsGeometry padding;
+  final bool leftBorder;
+  final bool rightBorder;
 
-  const _BrandWordmark({required this.name, required this.onTap});
+  const _NavBoxCell({
+    required this.child,
+    required this.onTap,
+    this.padding = const EdgeInsets.symmetric(horizontal: 20),
+    this.leftBorder = false,
+    this.rightBorder = false,
+  });
+
+  @override
+  State<_NavBoxCell> createState() => _NavBoxCellState();
+}
+
+class _NavBoxCellState extends State<_NavBoxCell> {
+  bool _isHovered = false;
 
   @override
   Widget build(BuildContext context) {
     final colors = appColor(context);
     return MouseRegion(
       cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
       child: GestureDetector(
-        onTap: onTap,
+        onTap: widget.onTap,
         behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const MonogramMark(size: 28),
-              const SizedBox(width: 10),
-              Text(
-                name,
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: colors.primaryText,
-                  letterSpacing: -0.25,
-                ),
-              ),
-            ],
+        child: AnimatedContainer(
+          duration: MotionTokens.fast,
+          curve: MotionTokens.easeOutQuintic,
+          padding: widget.padding,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: _isHovered
+                ? colors.surface.withValues(alpha: 0.85)
+                : Colors.transparent,
+            border: Border(
+              left: widget.leftBorder
+                  ? BorderSide(color: colors.border, width: 1)
+                  : BorderSide.none,
+              right: widget.rightBorder
+                  ? BorderSide(color: colors.border, width: 1)
+                  : BorderSide.none,
+            ),
           ),
+          child: widget.child,
         ),
       ),
     );
   }
 }
 
-class _NavTextItem extends StatefulWidget {
-  final String label;
+class _FeaturedWorkCell extends StatelessWidget {
+  final String projectTitle;
   final VoidCallback onTap;
 
-  const _NavTextItem({required this.label, required this.onTap});
+  const _FeaturedWorkCell({
+    required this.projectTitle,
+    required this.onTap,
+  });
 
   @override
-  State<_NavTextItem> createState() => _NavTextItemState();
+  Widget build(BuildContext context) {
+    final colors = appColor(context);
+    return _NavBoxCell(
+      leftBorder: true,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      onTap: onTap,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: colors.surface,
+              border: Border.all(color: colors.borderStrong, width: 1),
+            ),
+            padding: const EdgeInsets.all(2),
+            child: Image.asset(
+              'assets/icons/dart_logo.png',
+              fit: BoxFit.contain,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            'Latest work: ',
+            style: monoStyle(context, fontSize: 10.5, color: colors.mutedText),
+          ),
+          Text(
+            projectTitle,
+            style: monoStyle(
+              context,
+              fontSize: 10.5,
+              color: colors.bone,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _NavTextItemState extends State<_NavTextItem> {
+class _NavLinkCell extends StatefulWidget {
+  final String label;
+  final VoidCallback onTap;
+  final bool leftBorder;
+
+  const _NavLinkCell({
+    required this.label,
+    required this.onTap,
+    this.leftBorder = true,
+  });
+
+  @override
+  State<_NavLinkCell> createState() => _NavLinkCellState();
+}
+
+class _NavLinkCellState extends State<_NavLinkCell> {
   bool _isHovered = false;
 
   @override
   Widget build(BuildContext context) {
     final colors = appColor(context);
-    return FocusableActionDetector(
-      mouseCursor: SystemMouseCursors.click,
-      onShowHoverHighlight: (v) => setState(() => _isHovered = v),
-      actions: <Type, Action<Intent>>{
-        ActivateIntent: CallbackAction<ActivateIntent>(
-          onInvoke: (_) {
-            widget.onTap();
-            return null;
-          },
-        ),
-      },
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
       child: GestureDetector(
         onTap: widget.onTap,
         behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Text(
-            widget.label,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontSize: 13.5,
+        child: AnimatedContainer(
+          duration: MotionTokens.slotRoll,
+          curve: MotionTokens.easeOutQuintic,
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: _isHovered ? colors.bone : Colors.transparent,
+            border: Border(
+              left: widget.leftBorder
+                  ? BorderSide(color: colors.border, width: 1)
+                  : BorderSide.none,
+            ),
+          ),
+          child: SlotRollText(
+            text: widget.label,
+            isHovered: _isHovered,
+            style: monoStyle(
+              context,
+              fontSize: 10.5,
               fontWeight: FontWeight.w500,
-              color: _isHovered ? colors.accent : colors.secondaryText,
+              color: _isHovered ? colors.boneInk : colors.bone,
+              letterSpacing: 0.7,
+              height: 1.1,
             ),
           ),
         ),
@@ -308,9 +462,11 @@ class _MobileMenuRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
         decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: colors.border, width: 1)),
+          border: Border(
+            bottom: BorderSide(color: colors.border, width: 1),
+          ),
         ),
         child: Row(
           children: [
@@ -318,18 +474,16 @@ class _MobileMenuRow extends StatelessWidget {
               width: 36,
               child: Text(
                 index,
-                style: monoStyle(context, fontSize: 12, color: colors.mutedText),
+                style: monoStyle(context, fontSize: 11, color: colors.mutedText),
               ),
             ),
-            Text(
-              label,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: colors.primaryText,
+            Expanded(
+              child: Text(
+                label,
+                style: displayStyle(context, fontSize: 32, height: 0.95),
               ),
             ),
+            Icon(Icons.north_east_rounded, size: 18, color: colors.bone),
           ],
         ),
       ),

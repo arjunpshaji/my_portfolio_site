@@ -10,6 +10,7 @@ import 'package:my_portfolio/modules/skills/view/skills_section.dart';
 import 'package:my_portfolio/providers/portfolio_provider.dart';
 import 'package:my_portfolio/theme/app_theme.dart';
 import 'package:my_portfolio/theme/widgets/editorial_widgets.dart';
+import 'package:my_portfolio/theme/widgets/motion_primitives.dart';
 import 'package:provider/provider.dart';
 
 class HomePage extends StatefulWidget {
@@ -21,21 +22,39 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<double> _scrollOffset = ValueNotifier<double>(0.0);
+  final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0.0);
 
   final GlobalKey _heroKey = GlobalKey();
   final GlobalKey _aboutKey = GlobalKey();
-  final GlobalKey _experienceKey = GlobalKey();
-  final GlobalKey _skillsKey = GlobalKey();
   final GlobalKey _projectsKey = GlobalKey();
+  final GlobalKey _skillsKey = GlobalKey();
+  final GlobalKey _experienceKey = GlobalKey();
   final GlobalKey _contactKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (_scrollController.hasClients) {
+      final offset = _scrollController.offset;
+      final maxExtent = _scrollController.position.maxScrollExtent;
+      _scrollOffset.value = offset;
+      _scrollProgress.value =
+          maxExtent > 0 ? (offset / maxExtent).clamp(0.0, 1.0) : 0.0;
+    }
+  }
 
   void _scrollToSection(int index) {
     final targetKey = switch (index) {
       0 => _heroKey,
       1 => _aboutKey,
-      2 => _experienceKey,
+      2 => _projectsKey,
       3 => _skillsKey,
-      4 => _projectsKey,
+      4 => _experienceKey,
       5 => _contactKey,
       _ => _heroKey,
     };
@@ -43,26 +62,43 @@ class _HomePageState extends State<HomePage> {
     if (index == 0 && _scrollController.hasClients) {
       _scrollController.animateTo(
         0,
-        duration: const Duration(milliseconds: 520),
-        curve: Curves.easeOutCubic,
+        duration: const Duration(milliseconds: 620),
+        curve: MotionTokens.easeOutQuintic,
       );
       return;
     }
 
     final targetContext = targetKey.currentContext;
-    if (targetContext != null) {
+    if (targetContext != null && _scrollController.hasClients) {
+      final renderObject = targetContext.findRenderObject();
+      if (renderObject is RenderBox && renderObject.hasSize) {
+        final navHeight = 64.0 + MediaQuery.paddingOf(context).top;
+        final desiredOffset = (_scrollController.offset +
+                renderObject.localToGlobal(Offset.zero).dy -
+                navHeight)
+            .clamp(0.0, _scrollController.position.maxScrollExtent);
+        _scrollController.animateTo(
+          desiredOffset,
+          duration: const Duration(milliseconds: 680),
+          curve: MotionTokens.easeOutQuintic,
+        );
+        return;
+      }
       Scrollable.ensureVisible(
         targetContext,
-        duration: const Duration(milliseconds: 560),
-        curve: Curves.easeOutCubic,
-        alignment: 0.04,
+        duration: const Duration(milliseconds: 680),
+        curve: MotionTokens.easeOutQuintic,
+        alignment: 0.08,
       );
     }
   }
 
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _scrollOffset.dispose();
+    _scrollProgress.dispose();
     super.dispose();
   }
 
@@ -78,16 +114,19 @@ class _HomePageState extends State<HomePage> {
         backgroundColor: colors.background,
         body: Center(
           child: SizedBox(
-            width: 160,
+            width: 180,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const MonogramMark(size: 36),
-                const SizedBox(height: 20),
+                Text(
+                  'ARJUN P SHAJI',
+                  style: displayStyle(context, fontSize: 28, letterSpacing: 0.2),
+                ),
+                const SizedBox(height: 16),
                 LinearProgressIndicator(
-                  minHeight: 2,
+                  minHeight: 1.5,
                   backgroundColor: colors.border,
-                  valueColor: AlwaysStoppedAnimation<Color>(colors.accent),
+                  valueColor: AlwaysStoppedAnimation<Color>(colors.bone),
                 ),
               ],
             ),
@@ -98,103 +137,84 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       backgroundColor: colors.background,
-      body: Column(
+      body: Stack(
         children: [
-          NavbarWidget(onSectionSelected: _scrollToSection),
-          Expanded(
+          // Smooth wheel-inertia scrollable page overlaid beneath fixed navbar
+          SmoothWheelScroll(
+            controller: _scrollController,
             child: SingleChildScrollView(
               controller: _scrollController,
               physics: const BouncingScrollPhysics(),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final isCompact =
-                      constraints.maxWidth < AppBreakpoints.compact;
-                  final horizontalPadding = isCompact ? 24.0 : 48.0;
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Offset below fixed 64px frosted navbar
+                  SizedBox(height: 64 + MediaQuery.paddingOf(context).top),
 
-                  return Column(
-                    children: [
-                      _SectionShell(
-                        key: _heroKey,
-                        horizontalPadding: horizontalPadding,
-                        child: HeroSection(
-                          onViewProjects: () => _scrollToSection(4),
-                          onContact: () => _scrollToSection(5),
-                        ),
-                      ),
-                      _SectionShell(
-                        key: _aboutKey,
-                        horizontalPadding: horizontalPadding,
-                        showTopRule: true,
-                        child: const BioWidget(),
-                      ),
-                      _SectionShell(
-                        key: _experienceKey,
-                        horizontalPadding: horizontalPadding,
-                        showTopRule: true,
-                        child: const ExperienceSection(),
-                      ),
-                      _SectionShell(
-                        key: _skillsKey,
-                        horizontalPadding: horizontalPadding,
-                        showTopRule: true,
-                        child: const SkillsSection(),
-                      ),
-                      _SectionShell(
-                        key: _projectsKey,
-                        horizontalPadding: horizontalPadding,
-                        showTopRule: true,
-                        child: const ProjectsSection(),
-                      ),
-                      _SectionShell(
-                        key: _contactKey,
-                        horizontalPadding: horizontalPadding,
-                        showTopRule: true,
-                        child: const ContactSection(),
-                      ),
-                      FooterSection(
-                        onBackToTop: () => _scrollToSection(0),
-                      ),
-                    ],
-                  );
-                },
+                  // Hero with sticky BlendMode.difference masthead
+                  KeyedSubtree(
+                    key: _heroKey,
+                    child: HeroSection(scrollOffset: _scrollOffset),
+                  ),
+
+                  // [ INTRO ] 3-column asymmetric bio
+                  KeyedSubtree(
+                    key: _aboutKey,
+                    child: BioWidget(scrollOffset: _scrollOffset),
+                  ),
+
+                  // SELECTED WORK brutalist cinema slabs
+                  KeyedSubtree(
+                    key: _projectsKey,
+                    child: ProjectsSection(scrollOffset: _scrollOffset),
+                  ),
+
+                  // Continuous Ticker Marquee + Toolkit hairline matrix
+                  KeyedSubtree(
+                    key: _skillsKey,
+                    child: SkillsSection(scrollOffset: _scrollOffset),
+                  ),
+
+                  // Full-width Warm Bone polarity-flip Experience section
+                  KeyedSubtree(
+                    key: _experienceKey,
+                    child: ExperienceSection(scrollOffset: _scrollOffset),
+                  ),
+
+                  // Signature diagonal cut from Warm Bone back to Obsidian
+                  DiagonalPolarityCut(
+                    topColor: colors.bone,
+                    bottomColor: colors.background,
+                    height: 64,
+                    scrollOffset: _scrollOffset,
+                  ),
+
+                  // Monumental centered LET'S TALK CTA
+                  KeyedSubtree(
+                    key: _contactKey,
+                    child: ContactSection(scrollOffset: _scrollOffset),
+                  ),
+
+                  // 64px architectural hairline footer
+                  FooterSection(
+                    onBackToTop: () => _scrollToSection(0),
+                  ),
+                ],
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
 
-class _SectionShell extends StatelessWidget {
-  final Widget child;
-  final double horizontalPadding;
-  final bool showTopRule;
-
-  const _SectionShell({
-    super.key,
-    required this.child,
-    required this.horizontalPadding,
-    this.showTopRule = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: AppBreakpoints.contentMaxWidth,
-        ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (showTopRule) const SectionHairlineRule(),
-              child,
-            ],
+          // Fixed 64px frosted-glass architectural navbar + progress rail
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: NavbarWidget(
+              onSectionSelected: _scrollToSection,
+              scrollProgress: _scrollProgress,
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
