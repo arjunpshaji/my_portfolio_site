@@ -1,79 +1,86 @@
 import 'package:flutter/material.dart';
 
-Map<int, Color> color = {
-  50: const Color.fromRGBO(136, 14, 79, .1),
-  100: const Color.fromRGBO(136, 14, 79, .2),
-  200: const Color.fromRGBO(136, 14, 79, .3),
-  300: const Color.fromRGBO(136, 14, 79, .4),
-  400: const Color.fromRGBO(136, 14, 79, .5),
-  500: const Color.fromRGBO(136, 14, 79, .6),
-  600: const Color.fromRGBO(136, 14, 79, .7),
-  700: const Color.fromRGBO(136, 14, 79, .8),
-  800: const Color.fromRGBO(136, 14, 79, .9),
-  900: const Color.fromRGBO(136, 14, 79, 1),
-};
-
+/// Semantic color tokens for the Obsidian Gallery editorial brutalist system.
+/// Supports seamless animated interpolation between Dark (Obsidian) and Light
+/// (Warm Bone) polarity modes.
+@immutable
 class AppColors extends ThemeExtension<AppColors> {
-  final Color? background;
-  final Color? primary;
-  final Color? primaryText;
-  final Color? secondaryText;
-  final Color? subText;
-  final Color? errorText;
-  final Color? buttonColor;
-  final Color? whiteColor;
-  final Color? hoverColor;
-  final Color? cardBackground;
-  final Color? cardBorder;
-  final Color? accentColor;
-  final Color? surfaceColor;
+  final Color background; // Primary page canvas
+  final Color surface; // Elevated slab / media mat
+  final Color bone; // Primary display ink & Experience polarity-flip surface
+  final Color boneInk; // Ink rendered on top of `bone`
+  final Color mutedText; // Technical metadata gray
+  final Color border; // 1px hairline on canvas
+  final Color borderStrong; // Stronger hover hairline on canvas
+  final Color borderOnBone; // 1px hairline inside Experience section
+  final Color accent; // #D9381E Cinema vermilion
+  final Color error;
 
   const AppColors({
     required this.background,
-    required this.primary,
-    required this.primaryText,
-    required this.secondaryText,
-    required this.subText,
-    required this.errorText,
-    required this.buttonColor,
-    required this.whiteColor,
-    required this.hoverColor,
-    this.cardBackground,
-    this.cardBorder,
-    this.accentColor,
-    this.surfaceColor,
+    required this.surface,
+    required this.bone,
+    required this.boneInk,
+    required this.mutedText,
+    required this.border,
+    required this.borderStrong,
+    required this.borderOnBone,
+    required this.accent,
+    required this.error,
   });
+
+  /// Dark mode: Deep obsidian canvas with warm bone ink & Experience flip.
+  static const AppColors obsidian = AppColors(
+    background: Color(0xFF0E0E0E),
+    surface: Color(0xFF151514),
+    bone: Color(0xFFEDEAE3),
+    boneInk: Color(0xFF0E0E0E),
+    mutedText: Color(0xFF8A8A85),
+    border: Color(0x24EDEAE3), // ~14% warm bone hairline
+    borderStrong: Color(0x66EDEAE3), // ~40% warm bone hover
+    borderOnBone: Color(0x290E0E0E), // ~16% obsidian hairline
+    accent: Color(0xFFD9381E), // Cinema vermilion
+    error: Color(0xFFFF4D3A),
+  );
+
+  /// Light mode: Inverted Warm Bone canvas with obsidian ink & dark Experience flip.
+  static const AppColors boneLight = AppColors(
+    background: Color(0xFFEDEAE3),
+    surface: Color(0xFFF6F4EF),
+    bone: Color(0xFF0E0E0E),
+    boneInk: Color(0xFFEDEAE3),
+    mutedText: Color(0xFF5F5E59),
+    border: Color(0x290E0E0E), // ~16% obsidian hairline
+    borderStrong: Color(0x730E0E0E), // ~45% obsidian hover
+    borderOnBone: Color(0x26EDEAE3), // ~15% warm bone hairline
+    accent: Color(0xFFC8321A), // Slightly deeper vermilion for light-mode contrast
+    error: Color(0xFFBA1A1A),
+  );
 
   @override
   AppColors copyWith({
     Color? background,
-    Color? primary,
-    Color? primaryText,
-    Color? secondaryText,
-    Color? subText,
-    Color? errorText,
-    Color? buttonColor,
-    Color? whiteColor,
-    Color? hoverColor,
-    Color? cardBackground,
-    Color? cardBorder,
-    Color? accentColor,
-    Color? surfaceColor,
+    Color? surface,
+    Color? bone,
+    Color? boneInk,
+    Color? mutedText,
+    Color? border,
+    Color? borderStrong,
+    Color? borderOnBone,
+    Color? accent,
+    Color? error,
   }) {
     return AppColors(
       background: background ?? this.background,
-      primary: primary ?? this.primary,
-      primaryText: primaryText ?? this.primaryText,
-      secondaryText: secondaryText ?? this.secondaryText,
-      subText: subText ?? this.subText,
-      errorText: errorText ?? this.errorText,
-      buttonColor: buttonColor ?? this.buttonColor,
-      whiteColor: whiteColor ?? this.whiteColor,
-      hoverColor: hoverColor ?? this.hoverColor,
-      cardBackground: cardBackground ?? this.cardBackground,
-      cardBorder: cardBorder ?? this.cardBorder,
-      accentColor: accentColor ?? this.accentColor,
-      surfaceColor: surfaceColor ?? this.surfaceColor,
+      surface: surface ?? this.surface,
+      bone: bone ?? this.bone,
+      boneInk: boneInk ?? this.boneInk,
+      mutedText: mutedText ?? this.mutedText,
+      border: border ?? this.border,
+      borderStrong: borderStrong ?? this.borderStrong,
+      borderOnBone: borderOnBone ?? this.borderOnBone,
+      accent: accent ?? this.accent,
+      error: error ?? this.error,
     );
   }
 
@@ -83,19 +90,18 @@ class AppColors extends ThemeExtension<AppColors> {
       return this;
     }
     return AppColors(
-      background: Color.lerp(background, other.background, t),
-      primary: Color.lerp(primary, other.primary, t),
-      primaryText: Color.lerp(primaryText, other.primaryText, t),
-      secondaryText: Color.lerp(secondaryText, other.secondaryText, t),
-      subText: Color.lerp(subText, other.subText, t),
-      errorText: Color.lerp(errorText, other.errorText, t),
-      buttonColor: Color.lerp(buttonColor, other.buttonColor, t),
-      whiteColor: Color.lerp(whiteColor, other.whiteColor, t),
-      hoverColor: Color.lerp(hoverColor, other.hoverColor, t),
-      cardBackground: Color.lerp(cardBackground, other.cardBackground, t),
-      cardBorder: Color.lerp(cardBorder, other.cardBorder, t),
-      accentColor: Color.lerp(accentColor, other.accentColor, t),
-      surfaceColor: Color.lerp(surfaceColor, other.surfaceColor, t),
+      background: Color.lerp(background, other.background, t) ?? background,
+      surface: Color.lerp(surface, other.surface, t) ?? surface,
+      bone: Color.lerp(bone, other.bone, t) ?? bone,
+      boneInk: Color.lerp(boneInk, other.boneInk, t) ?? boneInk,
+      mutedText: Color.lerp(mutedText, other.mutedText, t) ?? mutedText,
+      border: Color.lerp(border, other.border, t) ?? border,
+      borderStrong:
+          Color.lerp(borderStrong, other.borderStrong, t) ?? borderStrong,
+      borderOnBone:
+          Color.lerp(borderOnBone, other.borderOnBone, t) ?? borderOnBone,
+      accent: Color.lerp(accent, other.accent, t) ?? accent,
+      error: Color.lerp(error, other.error, t) ?? error,
     );
   }
 }

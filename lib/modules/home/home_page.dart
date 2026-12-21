@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 import 'package:my_portfolio/modules/bio/bio_widget.dart';
 import 'package:my_portfolio/modules/contact/view/contacts_section.dart';
 import 'package:my_portfolio/modules/experience/view/experience_section.dart';
@@ -9,7 +8,9 @@ import 'package:my_portfolio/modules/home/widgets/navbar_widget.dart';
 import 'package:my_portfolio/modules/projects/view/project_section.dart';
 import 'package:my_portfolio/modules/skills/view/skills_section.dart';
 import 'package:my_portfolio/providers/portfolio_provider.dart';
-import 'package:my_portfolio/theme/widgets/custom_cursor.dart';
+import 'package:my_portfolio/theme/app_theme.dart';
+import 'package:my_portfolio/theme/widgets/editorial_widgets.dart';
+import 'package:my_portfolio/theme/widgets/motion_primitives.dart';
 import 'package:provider/provider.dart';
 
 class HomePage extends StatefulWidget {
@@ -21,189 +22,199 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<double> _scrollOffset = ValueNotifier<double>(0.0);
+  final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0.0);
 
   final GlobalKey _heroKey = GlobalKey();
   final GlobalKey _aboutKey = GlobalKey();
-  final GlobalKey _experienceKey = GlobalKey();
-  final GlobalKey _skillsKey = GlobalKey();
   final GlobalKey _projectsKey = GlobalKey();
+  final GlobalKey _skillsKey = GlobalKey();
+  final GlobalKey _experienceKey = GlobalKey();
   final GlobalKey _contactKey = GlobalKey();
 
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (_scrollController.hasClients) {
+      final offset = _scrollController.offset;
+      final maxExtent = _scrollController.position.maxScrollExtent;
+      _scrollOffset.value = offset;
+      _scrollProgress.value =
+          maxExtent > 0 ? (offset / maxExtent).clamp(0.0, 1.0) : 0.0;
+    }
+  }
+
   void _scrollToSection(int index) {
-    GlobalKey targetKey;
-    switch (index) {
-      case 0:
-        targetKey = _heroKey;
-        break;
-      case 1:
-        targetKey = _aboutKey;
-        break;
-      case 2:
-        targetKey = _experienceKey;
-        break;
-      case 3:
-        targetKey = _skillsKey;
-        break;
-      case 4:
-        targetKey = _projectsKey;
-        break;
-      case 5:
-        targetKey = _contactKey;
-        break;
-      default:
-        targetKey = _heroKey;
+    final targetKey = switch (index) {
+      0 => _heroKey,
+      1 => _aboutKey,
+      2 => _projectsKey,
+      3 => _skillsKey,
+      4 => _experienceKey,
+      5 => _contactKey,
+      _ => _heroKey,
+    };
+
+    if (index == 0 && _scrollController.hasClients) {
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 620),
+        curve: MotionTokens.easeOutQuintic,
+      );
+      return;
     }
 
-    final context = targetKey.currentContext;
-    if (context != null) {
+    final targetContext = targetKey.currentContext;
+    if (targetContext != null && _scrollController.hasClients) {
+      final renderObject = targetContext.findRenderObject();
+      if (renderObject is RenderBox && renderObject.hasSize) {
+        final navHeight = 64.0 + MediaQuery.paddingOf(context).top;
+        final desiredOffset = (_scrollController.offset +
+                renderObject.localToGlobal(Offset.zero).dy -
+                navHeight)
+            .clamp(0.0, _scrollController.position.maxScrollExtent);
+        _scrollController.animateTo(
+          desiredOffset,
+          duration: const Duration(milliseconds: 680),
+          curve: MotionTokens.easeOutQuintic,
+        );
+        return;
+      }
       Scrollable.ensureVisible(
-        context,
-        duration: const Duration(milliseconds: 700),
-        curve: Curves.easeInOutCubic,
+        targetContext,
+        duration: const Duration(milliseconds: 680),
+        curve: MotionTokens.easeOutQuintic,
+        alignment: 0.08,
       );
     }
   }
 
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _scrollOffset.dispose();
+    _scrollProgress.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = appColor(context);
     final isLoading = context.select<PortfolioProvider, bool>(
       (p) => p.isLoading,
     );
 
     if (isLoading) {
       return Scaffold(
-        backgroundColor: const Color(0xff0B0819),
+        backgroundColor: colors.background,
         body: Center(
-          child: Lottie.asset(
-            'assets/lottie/loader.json',
-            width: 150,
-            height: 150,
+          child: SizedBox(
+            width: 180,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'ARJUN P SHAJI',
+                  style: displayStyle(context, fontSize: 28, letterSpacing: 0.2),
+                ),
+                const SizedBox(height: 16),
+                LinearProgressIndicator(
+                  minHeight: 1.5,
+                  backgroundColor: colors.border,
+                  valueColor: AlwaysStoppedAnimation<Color>(colors.bone),
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xff0B0819),
-      body: CustomCursorOverlay(
-        child: Stack(
-          children: [
-            // Ambient Background Glow Orbs
-            Positioned(
-              top: -100,
-              right: -100,
-              child: Container(
-                width: 500,
-                height: 500,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      const Color(0xff7C3AED).withValues(alpha: 0.18),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 700,
-              left: -150,
-              child: Container(
-                width: 600,
-                height: 600,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      const Color(0xff06B6D4).withValues(alpha: 0.12),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 1800,
-              right: -100,
-              child: Container(
-                width: 500,
-                height: 500,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      const Color(0xffA855F7).withValues(alpha: 0.15),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            // Main Scrollable Page Content
-            SingleChildScrollView(
+      backgroundColor: colors.background,
+      body: Stack(
+        children: [
+          // Smooth wheel-inertia scrollable page overlaid beneath fixed navbar
+          SmoothWheelScroll(
+            controller: _scrollController,
+            child: SingleChildScrollView(
               controller: _scrollController,
               physics: const BouncingScrollPhysics(),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Top spacing for floating navbar
-                  const SizedBox(height: 80),
+                  // Offset below fixed 64px frosted navbar
+                  SizedBox(height: 64 + MediaQuery.paddingOf(context).top),
 
-                  // 0. Hero Section
-                  HeroSection(
+                  // Hero with sticky BlendMode.difference masthead
+                  KeyedSubtree(
                     key: _heroKey,
-                    onViewProjects: () => _scrollToSection(4),
-                    onContact: () => _scrollToSection(5),
+                    child: HeroSection(scrollOffset: _scrollOffset),
                   ),
 
-                  const SizedBox(height: 40),
+                  // [ INTRO ] 3-column asymmetric bio
+                  KeyedSubtree(
+                    key: _aboutKey,
+                    child: BioWidget(scrollOffset: _scrollOffset),
+                  ),
 
-                  // 1. About / Bio Widget
-                  BioWidget(key: _aboutKey),
+                  // SELECTED WORK brutalist cinema slabs
+                  KeyedSubtree(
+                    key: _projectsKey,
+                    child: ProjectsSection(scrollOffset: _scrollOffset),
+                  ),
 
-                  const SizedBox(height: 50),
+                  // Continuous Ticker Marquee + Toolkit hairline matrix
+                  KeyedSubtree(
+                    key: _skillsKey,
+                    child: SkillsSection(scrollOffset: _scrollOffset),
+                  ),
 
-                  // 2. Experience Section
-                  ExperienceSection(key: _experienceKey),
+                  // Full-width Warm Bone polarity-flip Experience section
+                  KeyedSubtree(
+                    key: _experienceKey,
+                    child: ExperienceSection(scrollOffset: _scrollOffset),
+                  ),
 
-                  const SizedBox(height: 50),
+                  // Signature diagonal cut from Warm Bone back to Obsidian
+                  DiagonalPolarityCut(
+                    topColor: colors.bone,
+                    bottomColor: colors.background,
+                    height: 64,
+                    scrollOffset: _scrollOffset,
+                  ),
 
-                  // 3. Skills Section
-                  SkillsSection(key: _skillsKey),
+                  // Monumental centered LET'S TALK CTA
+                  KeyedSubtree(
+                    key: _contactKey,
+                    child: ContactSection(scrollOffset: _scrollOffset),
+                  ),
 
-                  const SizedBox(height: 50),
-
-                  // 4. Projects Section
-                  ProjectsSection(key: _projectsKey),
-
-                  const SizedBox(height: 30),
-
-                  // 5. Contact Section
-                  ContactSection(key: _contactKey),
-
-                  const SizedBox(height: 40),
-
-                  // Footer
+                  // 64px architectural hairline footer
                   FooterSection(
                     onBackToTop: () => _scrollToSection(0),
                   ),
                 ],
               ),
             ),
+          ),
 
-            // Floating Glassmorphic Navbar (Always visible at top)
-            NavbarWidget(
+          // Fixed 64px frosted-glass architectural navbar + progress rail
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: NavbarWidget(
               onSectionSelected: _scrollToSection,
+              scrollProgress: _scrollProgress,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

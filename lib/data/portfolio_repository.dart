@@ -6,39 +6,50 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/profile.dart';
 
 class PortfolioRepository {
-  final SupabaseClient _client = Supabase.instance.client;
+  SupabaseClient? get _client {
+    try {
+      return Supabase.instance.client;
+    } catch (_) {
+      return null;
+    }
+  }
 
   Future<Profile> getProfile() async {
     try {
-      final data = await _client.from('profile').select().single();
-      return Profile.fromMap(data);
-    } catch (_) {
-      return Profile(
-        fullName: 'Arjun P Shaji',
-        tagline: 'Senior Flutter & Mobile Developer',
-        about:
-            'Passionate Software Developer with extensive experience in building robust, responsive, and performant cross-platform mobile and web applications. Expert in Clean Architecture, reactive state management (Riverpod/BLoC), high-performance UI rendering, and IoT integrations.',
-        email: 'imarjunpshaji@gmail.com',
-        location: 'Kerala, India',
-        profileImage: 'assets/images/mydp.png',
-        cvUrl:
-            'https://drive.google.com/uc?export=download&id=1DqUoGPaGqfPc3JDIQuF3uisKeUzSnAEB',
-      );
-    }
+      final client = _client;
+      if (client != null) {
+        final data = await client.from('profile').select().single();
+        return Profile.fromMap(data);
+      }
+    } catch (_) {}
+    return Profile(
+      fullName: 'Arjun P Shaji',
+      tagline: 'Senior Flutter & Mobile Developer',
+      about:
+          'Software developer with experience shipping cross-platform mobile and web applications for enterprise clients and startups. Comfortable owning the full lifecycle from architecture and reactive state management through API and IoT integrations and store releases.',
+      email: 'imarjunpshaji@gmail.com',
+      location: 'Kerala, India',
+      profileImage: 'assets/images/mydp.png',
+      cvUrl:
+          'https://drive.google.com/uc?export=download&id=1DqUoGPaGqfPc3JDIQuF3uisKeUzSnAEB',
+    );
   }
 
   Future<List<SocialLink>> getSocialLinks() async {
     try {
-      final data = await _client
-          .from('social_links')
-          .select()
-          .order('sort', ascending: true);
+      final client = _client;
+      if (client != null) {
+        final data = await client
+            .from('social_links')
+            .select()
+            .order('sort', ascending: true);
 
-      final list = data as List<dynamic>;
-      if (list.isNotEmpty) {
-        return list
-            .map((e) => SocialLink.fromMap(e as Map<String, dynamic>))
-            .toList();
+        final list = data as List<dynamic>;
+        if (list.isNotEmpty) {
+          return list
+              .map((e) => SocialLink.fromMap(e as Map<String, dynamic>))
+              .toList();
+        }
       }
     } catch (_) {}
     return [
@@ -67,16 +78,19 @@ class PortfolioRepository {
 
   Future<List<Project>> getProjects() async {
     try {
-      final data = await _client
-          .from('projects')
-          .select()
-          .order('sort', ascending: true);
+      final client = _client;
+      if (client != null) {
+        final data = await client
+            .from('projects')
+            .select()
+            .order('sort', ascending: true);
 
-      final list = data as List<dynamic>;
-      if (list.isNotEmpty) {
-        return list
-            .map((e) => Project.fromMap(e as Map<String, dynamic>))
-            .toList();
+        final list = data as List<dynamic>;
+        if (list.isNotEmpty) {
+          return list
+              .map((e) => Project.fromMap(e as Map<String, dynamic>))
+              .toList();
+        }
       }
     } catch (_) {}
     return [
@@ -103,16 +117,19 @@ class PortfolioRepository {
 
   Future<List<Experience>> getExperiences() async {
     try {
-      final data = await _client
-          .from('experiences')
-          .select()
-          .order('sort', ascending: true);
+      final client = _client;
+      if (client != null) {
+        final data = await client
+            .from('experiences')
+            .select()
+            .order('sort', ascending: true);
 
-      final list = data as List<dynamic>;
-      if (list.isNotEmpty) {
-        return list
-            .map((e) => Experience.fromMap(e as Map<String, dynamic>))
-            .toList();
+        final list = data as List<dynamic>;
+        if (list.isNotEmpty) {
+          return list
+              .map((e) => Experience.fromMap(e as Map<String, dynamic>))
+              .toList();
+        }
       }
     } catch (_) {}
     return [
@@ -142,16 +159,19 @@ class PortfolioRepository {
 
   Future<List<Metric>> getMetrics() async {
     try {
-      final data = await _client
-          .from('metrics')
-          .select()
-          .order('sort', ascending: true);
+      final client = _client;
+      if (client != null) {
+        final data = await client
+            .from('metrics')
+            .select()
+            .order('sort', ascending: true);
 
-      final list = data as List<dynamic>;
-      if (list.isNotEmpty) {
-        return list
-            .map((e) => Metric.fromMap(e as Map<String, dynamic>))
-            .toList();
+        final list = data as List<dynamic>;
+        if (list.isNotEmpty) {
+          return list
+              .map((e) => Metric.fromMap(e as Map<String, dynamic>))
+              .toList();
+        }
       }
     } catch (_) {}
     return [

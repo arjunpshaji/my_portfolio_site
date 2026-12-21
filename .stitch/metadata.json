@@ -1,0 +1,25 @@
+{
+  "projectId": "3833081134346712678",
+  "title": "Arjun P Shaji — Portfolio Redesign",
+  "reference": "https://gojett.framer.website/",
+  "designSystem": {
+    "assetId": "680e6ea0195149bfbd6a2c514caba90b",
+    "displayName": "Obsidian Gallery",
+    "colorMode": "DARK",
+    "primaryColor": "#EDEAE3",
+    "backgroundColor": "#0E0E0E",
+    "accentColor": "#D9381E",
+    "headlineFont": "Sofia Sans Extra Condensed",
+    "bodyFont": "Martian Mono",
+    "labelFont": "Martian Mono"
+  },
+  "screens": [
+    {
+      "id": "5b59be65b1a64cbd9a9fd1e535cf3104",
+      "title": "Arjun P Shaji — Editorial Brutalist Portfolio",
+      "deviceType": "DESKTOP",
+      "html": ".stitch/designs/brutalist-desktop.html",
+      "screenshot": ".stitch/designs/brutalist-desktop.png"
+    }
+  ]
+}

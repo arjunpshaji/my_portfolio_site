@@ -41,6 +41,12 @@ flutter:
     - .env
 
   fonts:
+    - family: SofiaSansExtraCondensed
+      fonts:
+        - asset: assets/fonts/SofiaSansExtraCondensed.ttf
+    - family: MartianMono
+      fonts:
+        - asset: assets/fonts/MartianMono.ttf
     - family: Caveat
       fonts:
         - asset: assets/fonts/Caveat-Bold.ttf
@@ -53,6 +59,8 @@ flutter:
           weight: 400
     - family: Manrope
       fonts:
+        - asset: assets/fonts/Manrope-ExtraBold.ttf
+          weight: 800
         - asset: assets/fonts/Manrope-Bold.ttf
           weight: 700
         - asset: assets/fonts/Manrope-SemiBold.ttf
@@ -61,6 +69,8 @@ flutter:
           weight: 500
         - asset: assets/fonts/Manrope-Regular.ttf
           weight: 400
+        - asset: assets/fonts/Manrope-Light.ttf
+          weight: 300
     - family: LexendMega
       fonts:
         - asset: assets/fonts/LexendMega-Bold.ttf

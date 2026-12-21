@@ -1,169 +1,275 @@
 import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:my_portfolio/support/helper.dart';
-import 'package:my_portfolio/theme/app_theme.dart';
-import 'package:my_portfolio/theme/widgets/custom_cursor.dart';
-import 'package:my_portfolio/theme/widgets/liquid_glass.dart';
-import 'package:provider/provider.dart';
+import 'package:my_portfolio/models/projects.dart';
 import 'package:my_portfolio/providers/portfolio_provider.dart';
+import 'package:my_portfolio/theme/app_theme.dart';
+import 'package:my_portfolio/theme/widgets/editorial_widgets.dart';
+import 'package:my_portfolio/theme/widgets/motion_primitives.dart';
+import 'package:provider/provider.dart';
 
+/// Fixed 64px frosted-glass architectural navbar (`#0E0E0EB8` + 16px blur)
+/// with vertical dual-text slot-roll links matching gojett.framer.website.
 class NavbarWidget extends StatelessWidget {
-  final Function(int) onSectionSelected;
+  final ValueChanged<int> onSectionSelected;
+  final ValueListenable<double>? scrollProgress;
 
-  const NavbarWidget({super.key, required this.onSectionSelected});
+  const NavbarWidget({
+    super.key,
+    required this.onSectionSelected,
+    this.scrollProgress,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth < 900;
-    final cvUrl = context.select<PortfolioProvider, String?>(
-      (p) => p.profile?.cvUrl,
+    final colors = appColor(context);
+    final name = context.select<PortfolioProvider, String>(
+      (p) => p.profile?.fullName ?? 'Arjun P Shaji',
     );
+    final latestProject = context.select<PortfolioProvider, Project?>(
+      (p) => p.projects.isNotEmpty ? p.projects.last : null,
+    );
+    final isDark = context.select<ThemeController?, bool>(
+      (c) => c?.isDark ?? true,
+    );
+    final themeController = context.read<ThemeController?>();
 
-    return Align(
-      alignment: Alignment.topCenter,
-      child: Container(
-        margin: EdgeInsets.symmetric(
-          horizontal: isMobile ? 16 : 36,
-          vertical: 16,
-        ),
-        constraints: const BoxConstraints(maxWidth: 1200),
-        child: LiquidGlassContainer(
-          borderRadius: 28,
-          blur: 24,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          tintColor: const Color(0xff8B5CF6),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Brand / Logo with liquid hover effect
-              _BrandLogo(onTap: () => onSectionSelected(0)),
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: colors.background.withValues(alpha: 0.72),
+            border: Border(
+              bottom: BorderSide(color: colors.border, width: 1),
+            ),
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: Stack(
+              alignment: Alignment.bottomCenter,
+              children: [
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isCompact =
+                        constraints.maxWidth < AppBreakpoints.compact;
+                    final showFeaturedCell = constraints.maxWidth >= 1040;
 
-              // Desktop Nav Links
-              if (!isMobile)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _NavLink(title: 'About', onTap: () => onSectionSelected(1)),
-                    _NavLink(title: 'Experience', onTap: () => onSectionSelected(2)),
-                    _NavLink(title: 'Skills', onTap: () => onSectionSelected(3)),
-                    _NavLink(title: 'Projects', onTap: () => onSectionSelected(4)),
-                    _NavLink(title: 'Contact', onTap: () => onSectionSelected(5)),
-                    const SizedBox(width: 14),
-                    LiquidGlassButton(
-                      label: 'Resume',
-                      icon: Icons.download_rounded,
-                      primaryColor: const Color(0xff8B5CF6),
-                      secondaryColor: const Color(0xff06B6D4),
-                      onTap: () {
-                        if (cvUrl != null && cvUrl.isNotEmpty) {
-                          launchAppUrl(cvUrl);
-                        }
-                      },
-                    ),
-                  ],
-                )
-              else
-                // Mobile Hamburger Menu
-                IconButton(
-                  icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 28),
-                  onPressed: () => _openMobileMenu(context, cvUrl),
+                    return SizedBox(
+                      height: 64,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Brand wordmark cell
+                          Flexible(
+                            child: _NavBoxCell(
+                              rightBorder: true,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: isCompact ? 16 : 24,
+                              ),
+                              onTap: () => onSectionSelected(0),
+                              child: Text(
+                                name.toUpperCase(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: displayStyle(
+                                  context,
+                                  fontSize: isCompact ? 22 : 24,
+                                  height: 1.0,
+                                  letterSpacing: 0.2,
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          const Spacer(),
+
+                          if (!isCompact) ...[
+                            if (showFeaturedCell && latestProject != null)
+                              _FeaturedWorkCell(
+                                projectTitle: latestProject.title,
+                                onTap: () => onSectionSelected(2),
+                              ),
+                            _NavLinkCell(
+                              label: 'WORK',
+                              onTap: () => onSectionSelected(2),
+                            ),
+                            _NavLinkCell(
+                              label: 'ABOUT',
+                              onTap: () => onSectionSelected(1),
+                            ),
+                            _NavLinkCell(
+                              label: 'EXPERIENCE',
+                              onTap: () => onSectionSelected(4),
+                            ),
+                            _NavLinkCell(
+                              label: 'CONTACT',
+                              leftBorder: true,
+                              onTap: () => onSectionSelected(5),
+                            ),
+                            if (themeController != null)
+                              Container(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 16),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  border: Border(
+                                    left: BorderSide(
+                                      color: colors.border,
+                                      width: 1,
+                                    ),
+                                  ),
+                                ),
+                                child: EditorialLightSwitch(
+                                  isDark: isDark,
+                                  onToggle: themeController.toggle,
+                                ),
+                              ),
+                          ] else ...[
+                            if (themeController != null)
+                              Container(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  border: Border(
+                                    left: BorderSide(
+                                      color: colors.border,
+                                      width: 1,
+                                    ),
+                                  ),
+                                ),
+                                child: EditorialLightSwitch(
+                                  isDark: isDark,
+                                  onToggle: themeController.toggle,
+                                ),
+                              ),
+                            _NavBoxCell(
+                              leftBorder: true,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 20),
+                              onTap: () => _openMobileMenu(context, name),
+                              child: Text(
+                                'MENU',
+                                style: monoStyle(
+                                  context,
+                                  fontSize: 11,
+                                  color: colors.bone,
+                                  letterSpacing: 0.8,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    );
+                  },
                 ),
-            ],
+                if (scrollProgress != null)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: ScrollProgressBar(
+                      scrollProgress: scrollProgress!,
+                      color: colors.accent,
+                      height: 2,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  void _openMobileMenu(BuildContext context, String? cvUrl) {
-    showModalBottomSheet(
+  void _openMobileMenu(BuildContext context, String name) {
+    final colors = appColor(context);
+
+    showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
+      backgroundColor: colors.background,
+      shape: Border(
+        top: BorderSide(color: colors.borderStrong, width: 1),
+      ),
       builder: (ctx) {
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-            decoration: BoxDecoration(
-              color: const Color(0xff0F0C20).withValues(alpha: 0.95),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.15),
-                width: 1,
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: colors.border, width: 1),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '[ NAVIGATION ]',
+                      style: monoStyle(context, fontSize: 11),
+                    ),
+                    IconButton(
+                      icon: Icon(
+                        Icons.close_rounded,
+                        color: colors.bone,
+                        size: 20,
+                      ),
+                      onPressed: () => Navigator.pop(ctx),
+                      padding: EdgeInsets.zero,
+                      constraints:
+                          const BoxConstraints(minWidth: 36, minHeight: 36),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 24),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                _MobileSheetItem(
-                  title: 'About Me',
-                  icon: Icons.person_outline_rounded,
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    onSectionSelected(1);
-                  },
-                ),
-                _MobileSheetItem(
-                  title: 'Experience',
-                  icon: Icons.work_outline_rounded,
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    onSectionSelected(2);
-                  },
-                ),
-                _MobileSheetItem(
-                  title: 'Skills & Toolkit',
-                  icon: Icons.code_rounded,
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    onSectionSelected(3);
-                  },
-                ),
-                _MobileSheetItem(
-                  title: 'Featured Projects',
-                  icon: Icons.dashboard_outlined,
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    onSectionSelected(4);
-                  },
-                ),
-                _MobileSheetItem(
-                  title: 'Contact',
-                  icon: Icons.mail_outline_rounded,
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    onSectionSelected(5);
-                  },
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: LiquidGlassButton(
-                    label: 'Download CV',
-                    icon: Icons.download_rounded,
-                    primaryColor: const Color(0xff8B5CF6),
-                    secondaryColor: const Color(0xff06B6D4),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      if (cvUrl != null && cvUrl.isNotEmpty) {
-                        launchAppUrl(cvUrl);
-                      }
-                    },
-                  ),
-                ),
-              ],
-            ),
+              _MobileMenuRow(
+                index: '01',
+                label: 'ABOUT',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  onSectionSelected(1);
+                },
+              ),
+              _MobileMenuRow(
+                index: '02',
+                label: 'WORK',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  onSectionSelected(2);
+                },
+              ),
+              _MobileMenuRow(
+                index: '03',
+                label: 'TOOLKIT',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  onSectionSelected(3);
+                },
+              ),
+              _MobileMenuRow(
+                index: '04',
+                label: 'EXPERIENCE',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  onSectionSelected(4);
+                },
+              ),
+              _MobileMenuRow(
+                index: '05',
+                label: 'CONTACT',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  onSectionSelected(5);
+                },
+              ),
+            ],
           ),
         );
       },
@@ -171,174 +277,216 @@ class NavbarWidget extends StatelessWidget {
   }
 }
 
-class _BrandLogo extends StatefulWidget {
+class _NavBoxCell extends StatefulWidget {
+  final Widget child;
   final VoidCallback onTap;
-  const _BrandLogo({required this.onTap});
+  final EdgeInsetsGeometry padding;
+  final bool leftBorder;
+  final bool rightBorder;
+
+  const _NavBoxCell({
+    required this.child,
+    required this.onTap,
+    this.padding = const EdgeInsets.symmetric(horizontal: 20),
+    this.leftBorder = false,
+    this.rightBorder = false,
+  });
 
   @override
-  State<_BrandLogo> createState() => _BrandLogoState();
+  State<_NavBoxCell> createState() => _NavBoxCellState();
 }
 
-class _BrandLogoState extends State<_BrandLogo> {
+class _NavBoxCellState extends State<_NavBoxCell> {
   bool _isHovered = false;
 
   @override
   Widget build(BuildContext context) {
-    final colors = appColor(context)!;
+    final colors = appColor(context);
     return MouseRegion(
+      cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
-      cursor: SystemMouseCursors.click,
       child: GestureDetector(
         onTap: widget.onTap,
-        child: AnimatedScale(
-          scale: _isHovered ? 1.05 : 1.0,
-          duration: const Duration(milliseconds: 180),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [
-                      colors.secondaryText ?? const Color(0xffA855F7),
-                      colors.accentColor ?? const Color(0xff06B6D4),
-                    ],
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xffA855F7)
-                          .withValues(alpha: _isHovered ? 0.6 : 0.25),
-                      blurRadius: _isHovered ? 16 : 8,
-                      spreadRadius: _isHovered ? 2 : 0,
-                    ),
-                  ],
-                ),
-                child: const Center(
-                  child: Text(
-                    'A',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 18,
-                      fontFamily: 'Manrope',
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                'Arjun P Shaji',
-                style: TextStyle(
-                  color: _isHovered
-                      ? const Color(0xff38BDF8)
-                      : colors.primaryText,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                  fontFamily: 'Manrope',
-                  letterSpacing: -0.5,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavLink extends StatefulWidget {
-  final String title;
-  final VoidCallback onTap;
-
-  const _NavLink({required this.title, required this.onTap});
-
-  @override
-  State<_NavLink> createState() => _NavLinkState();
-}
-
-class _NavLinkState extends State<_NavLink> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = appColor(context)!;
-    return MouseRegion(
-      onEnter: (_) {
-        setState(() => _isHovered = true);
-        CursorController.instance.setHovering(true);
-      },
-      onExit: (_) {
-        setState(() => _isHovered = false);
-        CursorController.instance.setHovering(false);
-      },
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: widget.onTap,
+        behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          duration: MotionTokens.fast,
+          curve: MotionTokens.easeOutQuintic,
+          padding: widget.padding,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: _isHovered
-                ? Colors.white.withValues(alpha: 0.08)
+                ? colors.surface.withValues(alpha: 0.85)
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: _isHovered
-                  ? Colors.white.withValues(alpha: 0.2)
-                  : Colors.transparent,
-              width: 1,
+            border: Border(
+              left: widget.leftBorder
+                  ? BorderSide(color: colors.border, width: 1)
+                  : BorderSide.none,
+              right: widget.rightBorder
+                  ? BorderSide(color: colors.border, width: 1)
+                  : BorderSide.none,
             ),
           ),
-          child: Text(
-            widget.title,
-            style: TextStyle(
-              color: _isHovered
-                  ? (colors.accentColor ?? const Color(0xff06B6D4))
-                  : colors.primaryText?.withValues(alpha: 0.85),
-              fontWeight: _isHovered ? FontWeight.bold : FontWeight.w500,
-              fontSize: 14,
-              fontFamily: 'Manrope',
-            ),
-          ),
+          child: widget.child,
         ),
       ),
     );
   }
 }
 
-class _MobileSheetItem extends StatelessWidget {
-  final String title;
-  final IconData icon;
+class _FeaturedWorkCell extends StatelessWidget {
+  final String projectTitle;
   final VoidCallback onTap;
 
-  const _MobileSheetItem({
-    required this.title,
-    required this.icon,
+  const _FeaturedWorkCell({
+    required this.projectTitle,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colors = appColor(context)!;
-    return ListTile(
-      leading: Icon(icon, color: colors.secondaryText ?? const Color(0xffA855F7)),
-      title: Text(
-        title,
-        style: TextStyle(
-          color: colors.primaryText,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          fontFamily: 'Manrope',
+    final colors = appColor(context);
+    return _NavBoxCell(
+      leftBorder: true,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      onTap: onTap,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: colors.surface,
+              border: Border.all(color: colors.borderStrong, width: 1),
+            ),
+            padding: const EdgeInsets.all(2),
+            child: Image.asset(
+              'assets/icons/dart_logo.png',
+              fit: BoxFit.contain,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            'Latest work: ',
+            style: monoStyle(context, fontSize: 10.5, color: colors.mutedText),
+          ),
+          Text(
+            projectTitle,
+            style: monoStyle(
+              context,
+              fontSize: 10.5,
+              color: colors.bone,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NavLinkCell extends StatefulWidget {
+  final String label;
+  final VoidCallback onTap;
+  final bool leftBorder;
+
+  const _NavLinkCell({
+    required this.label,
+    required this.onTap,
+    this.leftBorder = true,
+  });
+
+  @override
+  State<_NavLinkCell> createState() => _NavLinkCellState();
+}
+
+class _NavLinkCellState extends State<_NavLinkCell> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = appColor(context);
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedContainer(
+          duration: MotionTokens.slotRoll,
+          curve: MotionTokens.easeOutQuintic,
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: _isHovered ? colors.bone : Colors.transparent,
+            border: Border(
+              left: widget.leftBorder
+                  ? BorderSide(color: colors.border, width: 1)
+                  : BorderSide.none,
+            ),
+          ),
+          child: SlotRollText(
+            text: widget.label,
+            isHovered: _isHovered,
+            style: monoStyle(
+              context,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w500,
+              color: _isHovered ? colors.boneInk : colors.bone,
+              letterSpacing: 0.7,
+              height: 1.1,
+            ),
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _MobileMenuRow extends StatelessWidget {
+  final String index;
+  final String label;
+  final VoidCallback onTap;
+
+  const _MobileMenuRow({
+    required this.index,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = appColor(context);
+    return InkWell(
       onTap: onTap,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: colors.border, width: 1),
+          ),
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 36,
+              child: Text(
+                index,
+                style: monoStyle(context, fontSize: 11, color: colors.mutedText),
+              ),
+            ),
+            Expanded(
+              child: Text(
+                label,
+                style: displayStyle(context, fontSize: 32, height: 0.95),
+              ),
+            ),
+            Icon(Icons.north_east_rounded, size: 18, color: colors.bone),
+          ],
+        ),
+      ),
     );
   }
 }

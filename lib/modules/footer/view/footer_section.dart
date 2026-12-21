@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:my_portfolio/theme/app_theme.dart';
-import 'package:provider/provider.dart';
+import 'package:my_portfolio/models/social_links.dart';
 import 'package:my_portfolio/providers/portfolio_provider.dart';
+import 'package:my_portfolio/support/helper.dart';
+import 'package:my_portfolio/theme/app_theme.dart';
+import 'package:my_portfolio/theme/widgets/motion_primitives.dart';
+import 'package:provider/provider.dart';
 
+/// 64px architectural footer mirroring the top navigation cell grid.
 class FooterSection extends StatelessWidget {
   final VoidCallback? onBackToTop;
 
@@ -10,134 +14,198 @@ class FooterSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth < 700;
-    final colors = appColor(context)!;
+    final colors = appColor(context);
     final name = context.select<PortfolioProvider, String>(
       (p) => p.profile?.fullName ?? 'Arjun P Shaji',
     );
+    final location = context.select<PortfolioProvider, String>(
+      (p) => p.profile?.location ?? 'Kerala, India',
+    );
+    final socialLinks = context.select<PortfolioProvider, List<SocialLink>>(
+      (p) => p.socialLinks,
+    );
+    final year = DateTime.now().year;
+
+    final copyright = '© $year ${name.toUpperCase()}  ·  ${location.toUpperCase()}';
 
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xff080612),
+        color: colors.background,
         border: Border(
-          top: BorderSide(
-            color: Colors.white.withValues(alpha: 0.08),
-            width: 1,
-          ),
+          top: BorderSide(color: colors.border, width: 1),
         ),
       ),
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 24.0 : 48.0,
-        vertical: 36,
-      ),
-      child: Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 1200),
-          child: Column(
-            children: [
-              // Top Row: Logo + Back to top
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isCompact = constraints.maxWidth < AppBreakpoints.compact;
+
+          if (isCompact) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 18,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: colors.border, width: 1),
+                    ),
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 6,
                     children: [
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: const LinearGradient(
-                            colors: [Color(0xffA855F7), Color(0xff06B6D4)],
-                          ),
+                      Text(
+                        copyright,
+                        style: monoStyle(
+                          context,
+                          fontSize: 10,
+                          color: colors.mutedText,
+                          letterSpacing: 0.4,
                         ),
-                        child: const Center(
+                      ),
+                      if (onBackToTop != null)
+                        InkWell(
+                          onTap: onBackToTop,
                           child: Text(
-                            'A',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                            'TOP ↑',
+                            style: monoStyle(
+                              context,
+                              fontSize: 10,
+                              color: colors.bone,
+                              letterSpacing: 0.6,
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Text(
-                        name,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: 'Manrope',
-                        ),
-                      ),
                     ],
                   ),
-
-                  // Back to Top Button
-                  if (onBackToTop != null)
-                    InkWell(
-                      onTap: onBackToTop,
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.1),
+                ),
+                if (socialLinks.isNotEmpty)
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: socialLinks.asMap().entries.map((entry) {
+                        final i = entry.key;
+                        final link = entry.value;
+                        final isLast = i == socialLinks.length - 1;
+                        return Expanded(
+                          child: _FooterSocialCell(
+                            label: link.label.toUpperCase(),
+                            rightBorder: !isLast,
+                            onTap: () => launchAppUrl(link.url),
                           ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: const [
-                            Text(
-                              "Back to top",
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                fontFamily: 'Manrope',
-                              ),
-                            ),
-                            SizedBox(width: 6),
-                            Icon(Icons.arrow_upward_rounded, size: 16, color: Colors.white70),
-                          ],
-                        ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+              ],
+            );
+          }
+
+          return SizedBox(
+            height: 64,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Center(
+                    child: Text(
+                      copyright,
+                      style: monoStyle(
+                        context,
+                        fontSize: 10.5,
+                        color: colors.mutedText,
+                        letterSpacing: 0.45,
                       ),
                     ),
-                ],
-              ),
-              const SizedBox(height: 24),
+                  ),
+                ),
+                const Spacer(),
+                ...socialLinks.map(
+                  (link) => _FooterSocialCell(
+                    label: link.label.toUpperCase(),
+                    leftBorder: true,
+                    onTap: () => launchAppUrl(link.url),
+                  ),
+                ),
+                if (onBackToTop != null)
+                  _FooterSocialCell(
+                    label: 'TOP ↑',
+                    leftBorder: true,
+                    onTap: onBackToTop!,
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
 
-              // Bottom Row: Copyright + Built With
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 16,
-                runSpacing: 8,
-                children: [
-                  Text(
-                    '© ${DateTime.now().year} $name. All rights reserved.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: colors.subText,
-                      fontFamily: 'Manrope',
-                    ),
-                  ),
-                  Text(
-                    'Designed & Engineered with Flutter & Dart ⚡',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: colors.subText,
-                      fontFamily: 'Manrope',
-                    ),
-                  ),
-                ],
-              ),
-            ],
+class _FooterSocialCell extends StatefulWidget {
+  final String label;
+  final VoidCallback onTap;
+  final bool leftBorder;
+  final bool rightBorder;
+
+  const _FooterSocialCell({
+    required this.label,
+    required this.onTap,
+    this.leftBorder = false,
+    this.rightBorder = false,
+  });
+
+  @override
+  State<_FooterSocialCell> createState() => _FooterSocialCellState();
+}
+
+class _FooterSocialCellState extends State<_FooterSocialCell> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = appColor(context);
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: MotionTokens.slotRoll,
+          curve: MotionTokens.easeOutQuintic,
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: _isHovered ? colors.bone : Colors.transparent,
+            border: Border(
+              left: widget.leftBorder
+                  ? BorderSide(color: colors.border, width: 1)
+                  : BorderSide.none,
+              right: widget.rightBorder
+                  ? BorderSide(color: colors.border, width: 1)
+                  : BorderSide.none,
+            ),
+          ),
+          child: SlotRollText(
+            text: widget.label,
+            isHovered: _isHovered,
+            style: monoStyle(
+              context,
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+              color: _isHovered ? colors.boneInk : colors.bone,
+              letterSpacing: 0.6,
+              height: 1.1,
+            ),
           ),
         ),
       ),

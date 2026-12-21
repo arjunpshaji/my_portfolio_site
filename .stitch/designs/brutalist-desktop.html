@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+
+<html class="dark scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ARJUN P SHAJI — Senior Flutter &amp; Mobile Developer</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400&amp;family=Sofia+Sans+Extra+Condensed:wght@900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed": "#1e1b1d",
+            "secondary-fixed": "#ffdad3",
+            "error-container": "#93000a",
+            "secondary": "#ffb4a6",
+            "on-error": "#690005",
+            "surface-dim": "#131313",
+            "on-secondary-container": "#ffc3b7",
+            "secondary-container": "#b11a02",
+            "on-tertiary-container": "#686366",
+            "surface-tint": "#c9c6c0",
+            "primary-container": "#e5e2db",
+            "surface-variant": "#353534",
+            "tertiary-fixed-dim": "#ccc5c7",
+            "on-secondary-fixed": "#3f0300",
+            "on-surface": "#e5e2e1",
+            "on-secondary-fixed-variant": "#8f1100",
+            "on-primary": "#31312c",
+            "surface-container-lowest": "#0e0e0e",
+            "on-background": "#e5e2e1",
+            "secondary-fixed-dim": "#ffb4a6",
+            "on-primary-container": "#65645f",
+            "error": "#ffb4ab",
+            "surface-container-low": "#1c1b1b",
+            "primary-fixed-dim": "#c9c6c0",
+            "on-error-container": "#ffdad6",
+            "surface-container": "#201f1f",
+            "on-surface-variant": "#c9c7be",
+            "outline-variant": "#474740",
+            "on-tertiary": "#332f32",
+            "tertiary-container": "#e8e0e3",
+            "on-secondary": "#660900",
+            "inverse-primary": "#5f5e59",
+            "surface-container-highest": "#353534",
+            "surface-container-high": "#2a2a2a",
+            "background": "#131313",
+            "on-primary-fixed": "#1c1c18",
+            "outline": "#929189",
+            "on-primary-fixed-variant": "#474742",
+            "primary-fixed": "#e5e2db",
+            "tertiary": "#ffffff",
+            "surface": "#131313",
+            "primary": "#ffffff",
+            "inverse-surface": "#e5e2e1",
+            "on-tertiary-fixed-variant": "#4a4548",
+            "inverse-on-surface": "#313030",
+            "surface-bright": "#3a3939",
+            "tertiary-fixed": "#e8e0e3"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "gutter": "0rem",
+            "space-xl": "3rem",
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Martian Mono"],
+            "body-md": ["Martian Mono"],
+            "label-lg": ["Martian Mono"],
+            "headline-sm": ["Sofia Sans Extra Condensed"],
+            "body-sm": ["Martian Mono"],
+            "label-md": ["Martian Mono"],
+            "headline-lg": ["Sofia Sans Extra Condensed"],
+            "headline-lg-mobile": ["Sofia Sans Extra Condensed"],
+            "title-lg": ["Sofia Sans Extra Condensed"],
+            "headline-md": ["Sofia Sans Extra Condensed"],
+            "headline-md-mobile": ["Sofia Sans Extra Condensed"],
+            "display-xl-mobile": ["Sofia Sans Extra Condensed"],
+            "display-xl": ["Sofia Sans Extra Condensed"]
+          },
+          "fontSize": {
+            "label-sm": ["10px", { "lineHeight": "1.2", "letterSpacing": "0.04em", "fontWeight": "400" }],
+            "body-md": ["12px", { "lineHeight": "1.6", "fontWeight": "400" }],
+            "label-lg": ["12px", { "lineHeight": "1.4", "letterSpacing": "0.04em", "fontWeight": "400" }],
+            "headline-sm": ["28px", { "lineHeight": "0.95", "fontWeight": "900" }],
+            "body-sm": ["11px", { "lineHeight": "1.55", "fontWeight": "400" }],
+            "label-md": ["11px", { "lineHeight": "1.3", "letterSpacing": "0.04em", "fontWeight": "400" }],
+            "headline-lg": ["64px", { "lineHeight": "0.9", "letterSpacing": "-0.01em", "fontWeight": "900" }],
+            "headline-lg-mobile": ["40px", { "lineHeight": "0.9", "letterSpacing": "-0.01em", "fontWeight": "900" }],
+            "title-lg": ["22px", { "lineHeight": "1.0", "fontWeight": "900" }],
+            "headline-md": ["40px", { "lineHeight": "0.92", "fontWeight": "900" }],
+            "headline-md-mobile": ["28px", { "lineHeight": "0.95", "fontWeight": "900" }],
+            "display-xl-mobile": ["52px", { "lineHeight": "0.9", "letterSpacing": "-0.02em", "fontWeight": "900" }],
+            "display-xl": ["96px", { "lineHeight": "0.9", "letterSpacing": "-0.02em", "fontWeight": "900" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 28s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+    .experience-diagonal-cut {
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 48px), 0 100%);
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface antialiased selection:bg-secondary-container selection:text-on-secondary-container overflow-x-hidden">
+<!-- 1. ARCHITECTURAL STICKY NAVBAR -->
+<header class="sticky top-0 z-50 w-full h-16 bg-surface dark:bg-surface">
+<nav class="flex justify-between items-stretch w-full h-16 border-b border-outline-variant dark:border-outline-variant">
+<!-- Left Boxed Cell: Brand -->
+<a class="flex items-center px-space-lg border-r border-outline-variant dark:border-outline-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high transition-colors duration-150" href="#top">
+<span class="font-title-lg text-title-lg uppercase tracking-wider text-on-surface dark:text-on-surface">ARJUN P SHAJI</span>
+</a>
+<!-- Right Boxed Cells -->
+<div class="flex items-stretch">
+<!-- Live Featured Shortcut -->
+<a class="hidden lg:flex items-center gap-space-sm px-space-lg border-l border-outline-variant dark:border-outline-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high transition-colors duration-150" href="#simplydate">
+<img class="w-6 h-6 object-cover border border-outline-variant" data-alt="Minimalist editorial square thumbnail featuring crisp white geometric typography on a deep obsidian dark background with a subtle vermilion accent line, representing a modern Dart package utility." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPpwWgGgwe-auWcGjk0dtSDLPTNYhyroYd1wsPZCi_YRuH1Dgk0YkNCkTD-aXey1x6UKyOk7KZmxMdfvVWpXDkgNrzTFBpICJqGO0QNXTIBU_ZfSprP76LU13LY75J1BeZ8wciP_WnyjQI1ADnQWT85Dstx0AhxTJcH_KZgNe_MMSY0i0y7Smg1o-5IVX_u0L6ouWmcnZDzyUB4KCcF3IlJXGNN1qOj-vS5K80qQxR6izucPurZl5zzGBJM1quIg"/>
+<span class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant">Latest work: SimplyDate</span>
+</a>
+<!-- Navigation Links -->
+<div class="hidden md:flex items-stretch">
+<a class="flex items-center gap-2 px-space-lg border-l border-outline-variant dark:border-outline-variant text-on-surface dark:text-on-surface font-label-md text-label-md uppercase hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#work">
+<span class="w-1.5 h-1.5 bg-secondary-container inline-block"></span>
+            WORK
+          </a>
+<a class="flex items-center px-space-lg border-l border-outline-variant dark:border-outline-variant text-on-surface-variant dark:text-on-surface-variant font-label-md text-label-md uppercase hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#about">
+            ABOUT
+          </a>
+<a class="flex items-center px-space-lg border-l border-outline-variant dark:border-outline-variant text-on-surface-variant dark:text-on-surface-variant font-label-md text-label-md uppercase hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#experience">
+            EXPERIENCE
+          </a>
+<a class="flex items-center px-space-lg border-l border-outline-variant dark:border-outline-variant text-on-surface-variant dark:text-on-surface-variant font-label-md text-label-md uppercase hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#contact">
+            CONTACT
+          </a>
+</div>
+<!-- Mobile Menu Button -->
+<a class="flex md:hidden items-center px-space-md border-l border-outline-variant text-on-surface font-label-md text-label-md uppercase" href="#contact">
+          CONTACT
+        </a>
+</div>
+</nav>
+</header>
+<main id="top">
+<!-- 2. HERO SECTION -->
+<section class="w-full border-b border-outline-variant bg-surface-container-lowest">
+<!-- Monumental Edge-to-Edge Masthead -->
+<div class="px-space-md md:px-space-lg pt-space-lg pb-space-md">
+<h1 class="font-display-xl-mobile md:font-display-xl text-display-xl-mobile md:text-display-xl uppercase text-primary-fixed tracking-tight w-full leading-none">
+          ARJUN P SHAJI
+        </h1>
+</div>
+<!-- Wide Cinema Frame (1.9:1) with 24px inset -->
+<div class="px-space-md md:px-space-lg pb-space-lg">
+<div class="w-full aspect-[1.9/1] overflow-hidden border border-outline-variant bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="High-contrast cinema-grade editorial portrait of a South Asian male senior software developer in a dark minimalist studio, graded in rich cinema vermilion red duotone and deep obsidian monochrome contrast, sharp architectural lighting, brutalist gallery aesthetic, 35mm film grain." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzytyOqXx99KKGFjH4nDhwPunkPLu_CYcsPtMgE8goHMwweWTVVnSX0TYxVlh3i34TVhGpdQKaWrcCyY2ekPzPBlgQOFHMgUXlLE3fRq3N3kMg-0PtdDg2xNVKhoK3X8YcSvAKt9NnaFHdOlifTbe2SQADMRU4fFW4-M0LzdSEaEHS4LR28RqRjm9yYwy77Ccofo6t31mY68C-VkSs1LSbj2mN2S-BKBtJYSVUj0Vmo4OW3JbTynoSQyh0ErXhCg"/>
+</div>
+</div>
+<!-- Slim Hairline Metadata Strip -->
+<div class="grid grid-cols-1 md:grid-cols-3 border-t border-outline-variant">
+<div class="px-space-md md:px-space-lg py-space-sm border-b md:border-b-0 md:border-r border-outline-variant flex items-center">
+<span class="font-label-md text-label-md uppercase text-on-surface-variant">SENIOR FLUTTER &amp; MOBILE DEVELOPER</span>
+</div>
+<div class="px-space-md md:px-space-lg py-space-sm border-b md:border-b-0 md:border-r border-outline-variant flex items-center md:justify-center">
+<span class="font-label-md text-label-md uppercase text-on-surface-variant">KERALA, INDIA</span>
+</div>
+<div class="px-space-md md:px-space-lg py-space-sm flex items-center md:justify-end gap-2">
+<span class="w-2 h-2 bg-secondary-container inline-block"></span>
+<span class="font-label-md text-label-md uppercase text-primary-fixed">AVAILABLE FOR SELECT ROLES</span>
+</div>
+</div>
+</section>
+<!-- 3. INTRO / BIO SECTION (3-Column Asymmetric Grid, 120px vertical padding) -->
+<section class="w-full border-b border-outline-variant bg-surface-container-lowest py-space-xl md:py-[120px] px-space-md md:px-space-lg" id="about">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Left Column -->
+<div class="lg:col-span-4 space-y-space-md">
+<div class="font-label-md text-label-md uppercase text-outline">[ INTRO ]</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+            I engineer high-precision cross-platform mobile and web applications for enterprise clients and ambitious startups. With a focus on architectural clarity and tactile performance, every product is built to scale cleanly from first commit to production.
+          </p>
+</div>
+<!-- Center Column: Vertical Editorial Focus Ledger -->
+<div class="lg:col-span-4 border border-outline-variant bg-surface-container-low">
+<div class="px-space-md py-space-md border-b border-outline-variant flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase text-primary-fixed">01 CROSS-PLATFORM</span>
+<span class="font-label-sm text-label-sm uppercase text-outline">FLUTTER / DART</span>
+</div>
+<div class="px-space-md py-space-md border-b border-outline-variant flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase text-primary-fixed">02 ARCHITECTURE &amp; STATE</span>
+<span class="font-label-sm text-label-sm uppercase text-outline">RIVERPOD / BLOC</span>
+</div>
+<div class="px-space-md py-space-md flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase text-primary-fixed">03 IOT &amp; REALTIME</span>
+<span class="font-label-sm text-label-sm uppercase text-outline">BLE / GRAPHQL</span>
+</div>
+</div>
+<!-- Right Column -->
+<div class="lg:col-span-4 space-y-space-lg">
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Specializing in Clean Architecture, Riverpod &amp; BLoC state management, GraphQL/REST APIs, BLE IoT hardware integrations, and end-to-end App Store &amp; Play Store releases.
+          </p>
+<div>
+<a class="inline-flex items-center gap-2 px-space-lg py-space-sm border border-outline-variant text-primary-fixed font-label-lg text-label-lg uppercase hover:bg-primary-fixed hover:text-on-primary-fixed transition-colors duration-150" href="#contact">
+              DOWNLOAD CV ↗
+            </a>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. SELECTED WORK -->
+<section class="w-full border-b border-outline-variant bg-surface-container-lowest" id="work">
+<!-- Monumental Header -->
+<div class="px-space-md md:px-space-lg py-space-xl border-b border-outline-variant">
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-primary-fixed">
+          SELECTED WORK
+        </h2>
+</div>
+<!-- Full-Width Showcase Slab: PDF INVOICE GENERATOR -->
+<article class="border-b border-outline-variant">
+<div class="grid grid-cols-1 lg:grid-cols-12">
+<div class="lg:col-span-4 p-space-lg border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between gap-space-lg">
+<div class="space-y-space-sm">
+<div class="font-label-sm text-label-sm uppercase text-outline">01 / PRODUCTION APP</div>
+<h3 class="font-headline-md-mobile md:font-headline-md text-headline-md-mobile md:text-headline-md uppercase text-primary-fixed">
+                PDF INVOICE GENERATOR
+              </h3>
+<div class="font-label-md text-label-md uppercase text-on-surface-variant pt-space-xs">
+                FLUTTER ▪ RIVERPOD ▪ PDF ▪ DART
+              </div>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Offline-first mobile invoicing engine with instant vector PDF rendering, custom tax ledgers, and deterministic state persistence.
+            </p>
+</div>
+<div class="lg:col-span-8 bg-surface-container p-space-md md:p-space-lg">
+<div class="w-full aspect-[16/9] border border-outline-variant overflow-hidden bg-primary-fixed">
+<img class="w-full h-full object-cover" data-alt="Crisp editorial product showcase of a minimalist white PDF invoice generator mobile application interface, framed cleanly on a dark obsidian gallery surface, sharp 0px edges, high-contrast black typography, technical brutalist layout." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNeV8fhtqRolL2S-wSvWHEOkCdaSAHdTAF6rbj6PUkSsruzg5RwalraMMLAf1wXQjExA2hNugjPPGTYWLLTkjP-6x4Q0n_VUMYFjmIubqhhWFtwNcLzeTNNLIHhuZ0Bg_SScTP007gketsTXtRMlq-TpU7hsZf3g_d3U_wgsV2AJ6lfVQdB5t724aNhY6FHTVeKfaNhtY1l7s7N8rBV2kmwkdUlRjB_jJoDq4qhhShNlagOzi88wBqGT2169JUJQ"/>
+</div>
+</div>
+</div>
+</article>
+<!-- Asymmetric Split Row: SIMPLYDATE -->
+<article class="border-b border-outline-variant" id="simplydate">
+<div class="grid grid-cols-1 lg:grid-cols-12">
+<div class="lg:col-span-5 bg-surface-container p-space-md md:p-space-lg border-b lg:border-b-0 lg:border-r border-outline-variant">
+<div class="w-full aspect-[4/3] border border-outline-variant overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Minimalist technical graphic artwork for SimplyDate open-source Dart package on pub.dev, featuring bold condensed typography, stark black and warm cream contrast, and a subtle cinema vermilion accent marker." src="https://lh3.googleusercontent.com/aida-public/AB6AXuApBxzqmvBNOvkvqghMW7BASVe2lsp1hdIvoisR9lxdaIq9MudZss1uH7wZ1AyHBOlqY73tJg_5PHVV-nQnYB4chskyY3KF9LfT842r6aBXrIQbFojdsUmbkH4UTB9vfhjAzBUOVa2BzrpJ2FLcCCLeWI5sIsUwoxpolzJVSlXMqW-BIOOv_370vplvR7td3zrVC1beFUzam2EUoMm7QmMOpIQ8gwbA3U7PZv46_YvKnkrxyxcWfvHiAxsvpyPsCA"/>
+</div>
+</div>
+<div class="lg:col-span-7 p-space-lg flex flex-col justify-between gap-space-lg">
+<div class="space-y-space-sm">
+<div class="font-label-sm text-label-sm uppercase text-outline">02 / OPEN SOURCE PACKAGE</div>
+<h3 class="font-headline-md-mobile md:font-headline-md text-headline-md-mobile md:text-headline-md uppercase text-primary-fixed">
+                SIMPLYDATE
+              </h3>
+<div class="font-label-md text-label-md uppercase text-on-surface-variant">
+                DART ▪ PUB.DEV ▪ OPEN SOURCE
+              </div>
+<p class="font-body-md text-body-md text-on-surface-variant pt-space-sm max-w-xl">
+                Lightweight, zero-dependency Dart utility package for human-readable date formatting, relative time deltas, and localization-ready calendar arithmetic.
+              </p>
+</div>
+<div class="flex flex-wrap gap-space-sm">
+<a class="px-space-lg py-space-sm bg-primary-fixed text-on-primary-fixed font-label-lg text-label-lg uppercase hover:bg-surface-container-lowest hover:text-primary-fixed border border-primary-fixed transition-colors duration-150" href="https://pub.dev" rel="noopener noreferrer" target="_blank">
+                VIEW ON PUB.DEV ↗
+              </a>
+<a class="px-space-lg py-space-sm border border-outline-variant text-primary-fixed font-label-lg text-label-lg uppercase hover:bg-surface-container-high transition-colors duration-150" href="https://github.com" rel="noopener noreferrer" target="_blank">
+                SOURCE ↗
+              </a>
+</div>
+</div>
+</div>
+</article>
+<!-- Full-Width Dark Bordered Slab Bar -->
+<a class="block w-full px-space-md md:px-space-lg py-space-lg bg-surface-container-low hover:bg-surface-container-high transition-colors duration-150" href="https://github.com" rel="noopener noreferrer" target="_blank">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm uppercase text-primary-fixed">VIEW GITHUB ARCHIVE ↗</span>
+<span class="font-label-md text-label-md uppercase text-outline">REPOSITORIES &amp; PACKAGES</span>
+</div>
+</a>
+</section>
+<!-- 5. DISPLAY MARQUEE & TOOLKIT HAIRLINE MATRIX -->
+<section class="w-full border-b border-outline-variant bg-surface-container-lowest overflow-hidden">
+<!-- Scrolling Display Ticker -->
+<div class="py-space-lg border-b border-outline-variant overflow-hidden">
+<div class="animate-marquee">
+<span class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-primary-fixed whitespace-nowrap pr-space-lg">
+            FLUTTER ▪ DART ▪ CLEAN ARCHITECTURE ▪ RIVERPOD ▪ BLOC ▪ FLUTTER ▪ DART ▪ CLEAN ARCHITECTURE ▪ RIVERPOD ▪ BLOC ▪
+          </span>
+<span aria-hidden="true" class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-primary-fixed whitespace-nowrap pr-space-lg">
+            FLUTTER ▪ DART ▪ CLEAN ARCHITECTURE ▪ RIVERPOD ▪ BLOC ▪ FLUTTER ▪ DART ▪ CLEAN ARCHITECTURE ▪ RIVERPOD ▪ BLOC ▪
+          </span>
+</div>
+</div>
+<!-- Label Row & Tab Filters -->
+<div class="px-space-md md:px-space-lg py-space-md border-b border-outline-variant flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="font-label-md text-label-md uppercase text-outline">[ TOOLKIT ▪ CORE STACK ]</div>
+<div class="flex flex-wrap gap-space-xs" id="toolkit-filters">
+<button class="filter-btn px-space-sm py-space-xs border border-primary-fixed bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm uppercase transition-colors duration-150" data-filter="ALL" type="button">ALL</button>
+<button class="filter-btn px-space-sm py-space-xs border border-outline-variant text-on-surface-variant font-label-sm text-label-sm uppercase hover:border-primary-fixed hover:text-primary-fixed transition-colors duration-150" data-filter="MOBILE" type="button">MOBILE</button>
+<button class="filter-btn px-space-sm py-space-xs border border-outline-variant text-on-surface-variant font-label-sm text-label-sm uppercase hover:border-primary-fixed hover:text-primary-fixed transition-colors duration-150" data-filter="STATE" type="button">STATE</button>
+<button class="filter-btn px-space-sm py-space-xs border border-outline-variant text-on-surface-variant font-label-sm text-label-sm uppercase hover:border-primary-fixed hover:text-primary-fixed transition-colors duration-150" data-filter="BACKEND" type="button">BACKEND</button>
+<button class="filter-btn px-space-sm py-space-xs border border-outline-variant text-on-surface-variant font-label-sm text-label-sm uppercase hover:border-primary-fixed hover:text-primary-fixed transition-colors duration-150" data-filter="WEB" type="button">WEB</button>
+</div>
+</div>
+<!-- 4x3 Architectural Hairline Grid -->
+<div class="grid grid-cols-2 md:grid-cols-4" id="toolkit-grid">
+<div class="toolkit-cell h-36 p-space-md border-b border-r border-outline-variant flex flex-col justify-between hover:bg-surface-container-low transition-colors duration-150" data-category="MOBILE">
+<div class="flex justify-center pt-space-sm"><span class="material-symbols-outlined text-on-surface" data-icon="flutter_dash">flutter_dash</span></div>
+<div><div class="font-label-md text-label-md uppercase text-primary-fixed">FLUTTER</div><div class="font-label-sm text-label-sm uppercase text-outline">MOBILE</div></div>
+</div>
+<div class="toolkit-cell h-36 p-space-md border-b border-r border-outline-variant flex flex-col justify-between hover:bg-surface-container-low transition-colors duration-150" data-category="MOBILE">
+<div class="flex justify-center pt-space-sm"><span class="material-symbols-outlined text-on-surface" data-icon="code">code</span></div>
+<div><div class="font-label-md text-label-md uppercase text-primary-fixed">DART</div><div class="font-label-sm text-label-sm uppercase text-outline">MOBILE</div></div>
+</div>
+<div class="toolkit-cell h-36 p-space-md border-b border-r border-outline-variant flex flex-col justify-between hover:bg-surface-container-low transition-colors duration-150" data-category="STATE">
+<div class="flex justify-center pt-space-sm"><span class="material-symbols-outlined text-on-surface" data-icon="hub">hub</span></div>
+<div><div class="font-label-md text-label-md uppercase text-primary-fixed">RIVERPOD</div><div class="font-label-sm text-label-sm uppercase text-outline">STATE</div></div>
+</div>
+<div class="toolkit-cell h-36 p-space-md border-b border-outline-variant flex flex-col justify-between hover:bg-surface-container-low transition-colors duration-150" data-category="STATE">
+<div class="flex justify-center pt-space-sm"><span class="material-symbols-outlined text-on-surface" data-icon="account_tree">account_tree</span></div>
+<div><div class="font-label-md text-label-md uppercase text-primary-fixed">BLOC</div><div class="font-label-sm text-label-sm uppercase text-outline">STATE</div></div>
+</div>
+<div class="toolkit-cell h-36 p-space-md border-b border-r border-outline-variant flex flex-col justify-between hover:bg-surface-container-low transition-colors duration-150" data-category="STATE">
+<div class="flex justify-center pt-space-sm"><span class="material-symbols-outlined text-on-surface" data-icon="bolt">bolt</span></div>
+<div><div class="font-label-md text-label-md uppercase text-primary-fixed">GETX</div><div class="font-label-sm text-label-sm uppercase text-outline">STATE</div></div>
+</div>
+<div class="toolkit-cell h-36 p-space-md border-b border-r border-outline-variant flex flex-col justify-between hover:bg-surface-container-low transition-colors duration-150" data-category="BACKEND">
+<div class="flex justify-center pt-space-sm"><span class="material-symbols-outlined text-on-surface" data-icon="local_fire_department">local_fire_department</span></div>
+<div><div class="font-label-md text-label-md uppercase text-primary-fixed">FIREBASE</div><div class="font-label-sm text-label-sm uppercase text-outline">BACKEND</div></div>
+</div>
+<div class="toolkit-cell h-36 p-space-md border-b border-r border-outline-variant flex flex-col justify-between hover:bg-surface-container-low transition-colors duration-150" data-category="BACKEND">
+<div class="flex justify-center pt-space-sm"><span class="material-symbols-outlined text-on-surface" data-icon="dns">dns</span></div>
+<div><div class="font-label-md text-label-md uppercase text-primary-fixed">NODE.JS</div><div class="font-label-sm text-label-sm uppercase text-outline">BACKEND</div></div>
+</div>
+<div class="toolkit-cell h-36 p-space-md border-b border-outline-variant flex flex-col justify-between hover:bg-surface-container-low transition-colors duration-150" data-category="BACKEND">
+<div class="flex justify-center pt-space-sm"><span class="material-symbols-outlined text-on-surface" data-icon="database">database</span></div>
+<div><div class="font-label-md text-label-md uppercase text-primary-fixed">MONGODB</div><div class="font-label-sm text-label-sm uppercase text-outline">BACKEND</div></div>
+</div>
+<div class="toolkit-cell h-36 p-space-md border-b md:border-b-0 border-r border-outline-variant flex flex-col justify-between hover:bg-surface-container-low transition-colors duration-150" data-category="MOBILE">
+<div class="flex justify-center pt-space-sm"><span class="material-symbols-outlined text-on-surface" data-icon="terminal">terminal</span></div>
+<div><div class="font-label-md text-label-md uppercase text-primary-fixed">GITHUB</div><div class="font-label-sm text-label-sm uppercase text-outline">WORKFLOW</div></div>
+</div>
+<div class="toolkit-cell h-36 p-space-md border-b md:border-b-0 border-r border-outline-variant flex flex-col justify-between hover:bg-surface-container-low transition-colors duration-150" data-category="WEB">
+<div class="flex justify-center pt-space-sm"><span class="material-symbols-outlined text-on-surface" data-icon="html">html</span></div>
+<div><div class="font-label-md text-label-md uppercase text-primary-fixed">HTML5</div><div class="font-label-sm text-label-sm uppercase text-outline">WEB</div></div>
+</div>
+<div class="toolkit-cell h-36 p-space-md border-r border-outline-variant flex flex-col justify-between hover:bg-surface-container-low transition-colors duration-150" data-category="WEB">
+<div class="flex justify-center pt-space-sm"><span class="material-symbols-outlined text-on-surface" data-icon="css">css</span></div>
+<div><div class="font-label-md text-label-md uppercase text-primary-fixed">CSS3</div><div class="font-label-sm text-label-sm uppercase text-outline">WEB</div></div>
+</div>
+<div class="toolkit-cell h-36 p-space-md flex flex-col justify-between hover:bg-surface-container-low transition-colors duration-150" data-category="WEB">
+<div class="flex justify-center pt-space-sm"><span class="material-symbols-outlined text-on-surface" data-icon="grid_view">grid_view</span></div>
+<div><div class="font-label-md text-label-md uppercase text-primary-fixed">BOOTSTRAP</div><div class="font-label-sm text-label-sm uppercase text-outline">WEB</div></div>
+</div>
+</div>
+</section>
+<!-- 6. EXPERIENCE SECTION — HIGH-CONTRAST WARM BONE (#EDEAE3) SURFACE INVERSION -->
+<section class="w-full bg-primary-fixed text-on-primary-fixed experience-diagonal-cut pb-20" id="experience">
+<!-- Header Row -->
+<div class="px-space-md md:px-space-lg py-space-xl border-b border-on-primary-fixed/15 flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-primary-fixed">
+          EXPERIENCE
+        </h2>
+<p class="font-body-md text-body-md text-on-primary-fixed-variant max-w-sm">
+          3+ years shipping production Flutter applications, IoT hardware bridges, and scalable mobile architectures.
+        </p>
+</div>
+<!-- 3 Full-Width Rows -->
+<div class="divide-y divide-on-primary-fixed/15 border-b border-on-primary-fixed/15">
+<!-- Row 1 -->
+<div class="px-space-md md:px-space-lg py-space-lg grid grid-cols-1 lg:grid-cols-12 gap-space-md items-center">
+<div class="lg:col-span-3 flex items-center gap-2">
+<span class="font-label-md text-label-md uppercase text-on-primary-fixed">JUL 2023 – PRESENT</span>
+<span class="px-space-xs py-0.5 bg-on-primary-fixed text-primary-fixed font-label-sm text-label-sm uppercase">CURRENT</span>
+</div>
+<div class="lg:col-span-8 space-y-space-xs">
+<h3 class="font-headline-sm text-headline-sm uppercase text-on-primary-fixed">SOFTWARE DEVELOPER — TECHWARELAB</h3>
+<p class="font-body-md text-body-md text-on-primary-fixed-variant">
+              Leading cross-platform Flutter architecture, Riverpod/BLoC state systems, and BLE IoT integrations for enterprise clients.
+            </p>
+</div>
+<div class="lg:col-span-1 flex lg:justify-end">
+<a aria-label="Inquire about Techwarelab role" class="w-10 h-10 rounded-full border border-on-primary-fixed/20 flex items-center justify-center text-on-primary-fixed hover:bg-on-primary-fixed hover:text-primary-fixed transition-colors duration-150" href="#contact">
+              ↗
+            </a>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="px-space-md md:px-space-lg py-space-lg grid grid-cols-1 lg:grid-cols-12 gap-space-md items-center">
+<div class="lg:col-span-3">
+<span class="font-label-md text-label-md uppercase text-on-primary-fixed-variant">JAN 2023 – JUN 2023</span>
+</div>
+<div class="lg:col-span-8 space-y-space-xs">
+<h3 class="font-headline-sm text-headline-sm uppercase text-on-primary-fixed">FREELANCE MOBILE DEVELOPER</h3>
+<p class="font-body-md text-body-md text-on-primary-fixed-variant">
+              Delivered end-to-end MVP mobile products, GraphQL/REST backends, and App Store / Play Store deployments for early-stage startups.
+            </p>
+</div>
+<div class="lg:col-span-1 flex lg:justify-end">
+<a aria-label="Inquire about Freelance work" class="w-10 h-10 rounded-full border border-on-primary-fixed/20 flex items-center justify-center text-on-primary-fixed hover:bg-on-primary-fixed hover:text-primary-fixed transition-colors duration-150" href="#contact">
+              ↗
+            </a>
+</div>
+</div>
+<!-- Row 3 -->
+<div class="px-space-md md:px-space-lg py-space-lg grid grid-cols-1 lg:grid-cols-12 gap-space-md items-center">
+<div class="lg:col-span-3">
+<span class="font-label-md text-label-md uppercase text-on-primary-fixed-variant">JUL 2022 – DEC 2022</span>
+</div>
+<div class="lg:col-span-8 space-y-space-xs">
+<h3 class="font-headline-sm text-headline-sm uppercase text-on-primary-fixed">FLUTTER DEVELOPER INTERN — TECHFRIAR</h3>
+<p class="font-body-md text-body-md text-on-primary-fixed-variant">
+              Built responsive UI modules, integrated Firebase authentication &amp; Firestore streams, and contributed to production sprint releases.
+            </p>
+</div>
+<div class="lg:col-span-1 flex lg:justify-end">
+<a aria-label="Inquire about Techfriar internship" class="w-10 h-10 rounded-full border border-on-primary-fixed/20 flex items-center justify-center text-on-primary-fixed hover:bg-on-primary-fixed hover:text-primary-fixed transition-colors duration-150" href="#contact">
+              ↗
+            </a>
+</div>
+</div>
+</div>
+</section>
+<!-- 7. CONTACT CTA -->
+<section class="w-full bg-surface-container-lowest py-space-xl md:py-[120px] px-space-md md:px-space-lg text-center" id="contact">
+<div class="max-w-3xl mx-auto space-y-space-lg">
+<h2 class="font-display-xl-mobile md:font-display-xl text-display-xl-mobile md:text-display-xl uppercase text-primary-fixed">
+          LET'S TALK
+        </h2>
+<!-- Centered Sharp Bordered Email Bar -->
+<div class="inline-flex flex-col sm:flex-row items-stretch border border-outline-variant bg-surface-container-low mx-auto">
+<div class="px-space-lg py-space-sm flex items-center justify-center border-b sm:border-b-0 sm:border-r border-outline-variant">
+<span class="font-label-lg text-label-lg uppercase text-primary-fixed" id="email-address">IMARJUNPSHAJI@GMAIL.COM</span>
+</div>
+<button class="px-space-lg py-space-sm border-b sm:border-b-0 sm:border-r border-outline-variant font-label-lg text-label-lg uppercase text-on-surface-variant hover:bg-surface-container-high hover:text-primary-fixed transition-colors duration-150" id="copy-email-btn" type="button">
+            COPY
+          </button>
+<a class="px-space-lg py-space-sm bg-primary-fixed text-on-primary-fixed font-label-lg text-label-lg uppercase hover:bg-primary-container transition-colors duration-150 flex items-center justify-center" href="mailto:imarjunpshaji@gmail.com">
+            SEND EMAIL ↗
+          </a>
+</div>
+<div class="font-label-md text-label-md uppercase text-outline">
+          KERALA, INDIA ▪ REMOTE WORLDWIDE
+        </div>
+</div>
+</section>
+</main>
+<!-- ARCHITECTURAL FOOTER -->
+<footer class="w-full h-16 bg-surface dark:bg-surface">
+<div class="flex flex-col md:flex-row justify-between items-stretch w-full min-h-16 border-t border-outline-variant dark:border-outline-variant">
+<div class="flex items-center px-space-lg py-space-sm md:py-0 border-b md:border-b-0 md:border-r border-outline-variant dark:border-outline-variant">
+<span class="font-label-md text-label-md uppercase text-on-surface-variant dark:text-on-surface-variant">© 2026 ARJUN P SHAJI ▪ KERALA, INDIA</span>
+</div>
+<div class="flex items-stretch">
+<a class="flex-1 md:flex-none flex items-center justify-center px-space-lg py-space-sm md:py-0 border-r md:border-r-0 md:border-l border-outline-variant dark:border-outline-variant text-on-surface-variant dark:text-on-surface-variant font-label-md text-label-md uppercase hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="https://github.com" rel="noopener noreferrer" target="_blank">GITHUB</a>
+<a class="flex-1 md:flex-none flex items-center justify-center px-space-lg py-space-sm md:py-0 border-r md:border-r-0 md:border-l border-outline-variant dark:border-outline-variant text-on-surface-variant dark:text-on-surface-variant font-label-md text-label-md uppercase hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="https://linkedin.com" rel="noopener noreferrer" target="_blank">LINKEDIN</a>
+<a class="flex-1 md:flex-none flex items-center justify-center px-space-lg py-space-sm md:py-0 border-r md:border-r-0 md:border-l border-outline-variant dark:border-outline-variant text-on-surface-variant dark:text-on-surface-variant font-label-md text-label-md uppercase hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="mailto:imarjunpshaji@gmail.com">EMAIL</a>
+<a class="flex-1 md:flex-none flex items-center justify-center px-space-lg py-space-sm md:py-0 md:border-l border-outline-variant dark:border-outline-variant text-on-surface-variant dark:text-on-surface-variant font-label-md text-label-md uppercase hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="https://instagram.com" rel="noopener noreferrer" target="_blank">INSTAGRAM</a>
+</div>
+</div>
+</footer>
+<script>
+    // Toolkit category filter
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const toolkitCells = document.querySelectorAll('.toolkit-cell');
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-filter');
+
+        filterButtons.forEach((b) => {
+          b.classList.remove('bg-primary-fixed', 'text-on-primary-fixed', 'border-primary-fixed');
+          b.classList.add('border-outline-variant', 'text-on-surface-variant');
+        });
+        btn.classList.add('bg-primary-fixed', 'text-on-primary-fixed', 'border-primary-fixed');
+        btn.classList.remove('border-outline-variant', 'text-on-surface-variant');
+
+        toolkitCells.forEach((cell) => {
+          const category = cell.getAttribute('data-category');
+          if (selected === 'ALL' || category === selected) {
+            cell.style.display = 'flex';
+          } else {
+            cell.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    // Copy email interaction
+    const copyBtn = document.getElementById('copy-email-btn');
+    const emailText = document.getElementById('email-address');
+    if (copyBtn && emailText) {
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(emailText.textContent.trim()).then(() => {
+          copyBtn.textContent = 'COPIED';
+          setTimeout(() => {
+            copyBtn.textContent = 'COPY';
+          }, 1800);
+        });
+      });
+    }
+  </script>
+</body></html>
