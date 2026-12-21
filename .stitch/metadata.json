@@ -1,0 +1,30 @@
+{
+  "projectId": "3833081134346712678",
+  "title": "Arjun P Shaji — Portfolio Redesign",
+  "designSystem": {
+    "assetId": "d1df427758c44bdeaad30241ec45c029",
+    "displayName": "Swiss Editorial Paper",
+    "colorMode": "LIGHT",
+    "primaryColor": "#1E4D3B",
+    "backgroundColor": "#F6F4EF",
+    "headlineFont": "MANROPE",
+    "bodyFont": "MANROPE",
+    "labelFont": "JETBRAINS_MONO"
+  },
+  "screens": [
+    {
+      "id": "39a82a44ccbd4a7b8318f05a7b82bd94",
+      "title": "Arjun P Shaji — Portfolio",
+      "deviceType": "DESKTOP",
+      "html": ".stitch/designs/desktop.html",
+      "screenshot": ".stitch/designs/desktop.png"
+    },
+    {
+      "id": "3650f187c5494d8f8b0a01a785389fbb",
+      "title": "Arjun P Shaji — Portfolio (Mobile)",
+      "deviceType": "MOBILE",
+      "html": ".stitch/designs/mobile.html",
+      "screenshot": ".stitch/designs/mobile.png"
+    }
+  ]
+}

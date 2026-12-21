@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Arjun P Shaji — Senior Flutter &amp; Mobile Developer</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container": "#f0eee9",
+            "surface-bright": "#fbf9f4",
+            "surface-container-high": "#eae8e3",
+            "secondary-fixed": "#d3e7db",
+            "botanical-pine": "#1E4D3B",
+            "warm-alabaster": "#F6F4EF",
+            "surface-tint": "#396754",
+            "tertiary": "#4c2120",
+            "on-tertiary-fixed": "#350f0f",
+            "secondary-container": "#d0e4d8",
+            "on-surface-variant": "#414944",
+            "primary-fixed": "#bbeed5",
+            "primary": "#013626",
+            "surface-dim": "#dbdad5",
+            "on-primary-fixed": "#002115",
+            "outline": "#717974",
+            "stone-wash": "#ECE9E2",
+            "outline-variant": "#c0c9c2",
+            "on-tertiary-fixed-variant": "#693937",
+            "on-error": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "tertiary-container": "#673735",
+            "stone-rule": "#DBD7CE",
+            "warm-ash": "#70706B",
+            "crisp-paper": "#FFFFFF",
+            "surface-variant": "#e4e2dd",
+            "on-primary": "#ffffff",
+            "on-secondary-container": "#54675d",
+            "background": "#fbf9f4",
+            "inverse-surface": "#30312e",
+            "on-surface": "#1b1c19",
+            "on-secondary": "#ffffff",
+            "surface-container-highest": "#e4e2dd",
+            "error-container": "#ffdad6",
+            "surface-container-low": "#f5f3ee",
+            "error": "#ba1a1a",
+            "on-tertiary-container": "#e3a29e",
+            "graphite-body": "#4A4A46",
+            "primary-fixed-dim": "#a0d1b9",
+            "on-primary-container": "#8cbda6",
+            "surface": "#fbf9f4",
+            "secondary-fixed-dim": "#b7cbc0",
+            "on-secondary-fixed-variant": "#394b42",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed-variant": "#204f3d",
+            "on-secondary-fixed": "#0e1f18",
+            "on-error-container": "#93000a",
+            "on-background": "#1b1c19",
+            "tertiary-fixed": "#ffdad7",
+            "tertiary-fixed-dim": "#fab5b1",
+            "secondary": "#506259",
+            "inverse-primary": "#a0d1b9",
+            "primary-container": "#1e4d3b",
+            "charcoal-ink": "#161616",
+            "inverse-on-surface": "#f2f1ec"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-xl": "2.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-lg": ["JetBrains Mono"],
+            "display-lg": ["Manrope"],
+            "body-lg": ["Manrope"],
+            "body-sm": ["Manrope"],
+            "title-lg": ["Manrope"],
+            "display-lg-mobile": ["Manrope"],
+            "body-md": ["Manrope"],
+            "headline-lg": ["Manrope"],
+            "label-md": ["JetBrains Mono"],
+            "headline-lg-mobile": ["Manrope"],
+            "headline-sm": ["Manrope"],
+            "label-sm": ["JetBrains Mono"],
+            "headline-md": ["Manrope"]
+          },
+          "fontSize": {
+            "label-lg": ["13px", { "lineHeight": "18px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "display-lg": ["56px", { "lineHeight": "60px", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "body-sm": ["14px", { "lineHeight": "21px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "display-lg-mobile": ["36px", { "lineHeight": "40px", "letterSpacing": "-0.025em", "fontWeight": "800" }],
+            "body-md": ["16px", { "lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-lg": ["40px", { "lineHeight": "44px", "letterSpacing": "-0.025em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-sm": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.06em", "fontWeight": "400" }],
+            "headline-md": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Manrope', sans-serif;
+      background-color: #F6F4EF;
+      color: #161616;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-warm-alabaster text-charcoal-ink min-h-screen flex flex-col" id="top">
+<!-- 1. Header (Sticky Top Bar) -->
+<header class="sticky top-0 w-full z-50 bg-warm-alabaster border-b border-stone-rule">
+<div class="flex justify-between items-center w-full max-w-[1160px] mx-auto px-6 md:px-10 py-4">
+<!-- Left: Monogram + Wordmark -->
+<a class="flex items-center gap-3 group" href="#top">
+<span class="w-7 h-7 bg-charcoal-ink text-crisp-paper flex items-center justify-center font-label-md text-label-md rounded-lg tracking-tight">AS</span>
+<span class="font-title-lg text-title-lg font-semibold text-charcoal-ink tracking-tight">Arjun P Shaji</span>
+</a>
+<!-- Right: Navigation Links + Resume Button -->
+<nav class="hidden md:flex items-center gap-8">
+<a class="font-label-lg text-label-lg text-graphite-body hover:text-charcoal-ink transition-colors duration-150" href="#about">About</a>
+<a class="font-label-lg text-label-lg text-graphite-body hover:text-charcoal-ink transition-colors duration-150" href="#experience">Experience</a>
+<a class="font-label-lg text-label-lg text-graphite-body hover:text-charcoal-ink transition-colors duration-150" href="#skills">Skills</a>
+<a class="font-label-lg text-label-lg text-graphite-body hover:text-charcoal-ink transition-colors duration-150" href="#projects">Projects</a>
+<a class="font-label-lg text-label-lg text-graphite-body hover:text-charcoal-ink transition-colors duration-150" href="#contact">Contact</a>
+<a class="font-label-lg text-label-lg text-charcoal-ink border border-stone-rule bg-crisp-paper hover:bg-stone-wash px-3.5 py-1.5 rounded-lg transition-colors duration-150" href="#contact">Resume</a>
+</nav>
+<!-- Mobile Menu Button -->
+<button aria-label="Toggle navigation" class="md:hidden border border-stone-rule bg-crisp-paper px-3 py-1.5 rounded-lg font-label-md text-label-md text-charcoal-ink" id="mobile-menu-btn" type="button">
+        Menu
+      </button>
+</div>
+<!-- Mobile Navigation Drawer -->
+<div class="hidden md:hidden border-t border-stone-rule bg-warm-alabaster px-6 py-4 space-y-3" id="mobile-menu">
+<a class="block font-label-lg text-label-lg text-graphite-body hover:text-charcoal-ink" href="#about">About</a>
+<a class="block font-label-lg text-label-lg text-graphite-body hover:text-charcoal-ink" href="#experience">Experience</a>
+<a class="block font-label-lg text-label-lg text-graphite-body hover:text-charcoal-ink" href="#skills">Skills</a>
+<a class="block font-label-lg text-label-lg text-graphite-body hover:text-charcoal-ink" href="#projects">Projects</a>
+<a class="block font-label-lg text-label-lg text-graphite-body hover:text-charcoal-ink" href="#contact">Contact</a>
+<a class="inline-block font-label-lg text-label-lg text-charcoal-ink border border-stone-rule bg-crisp-paper px-3.5 py-1.5 rounded-lg" href="#contact">Resume</a>
+</div>
+</header>
+<main class="flex-1 w-full max-w-[1160px] mx-auto px-6 md:px-10">
+<!-- 2. Hero Section -->
+<section class="py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+<!-- Left Column (7 cols) -->
+<div class="lg:col-span-7 flex flex-col items-start">
+<!-- Availability Caption -->
+<div class="flex items-center gap-2.5 mb-6">
+<span class="w-2 h-2 rounded-full bg-botanical-pine inline-block"></span>
+<span class="font-label-md text-label-md text-warm-ash">Available for select roles · Kerala, India</span>
+</div>
+<!-- Headline -->
+<h1 class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-charcoal-ink tracking-tight mb-3">
+          Arjun P Shaji
+        </h1>
+<p class="font-headline-sm text-headline-sm text-graphite-body mb-6">
+          Senior Flutter &amp; Mobile Developer.
+        </p>
+<!-- Intro Paragraph -->
+<p class="font-body-lg text-body-lg text-graphite-body max-w-[56ch] mb-8">
+          I build cross-platform mobile and web applications with Flutter and Dart, focused on clean architecture, predictable state management, and dependable performance.
+        </p>
+<!-- Primary CTA + Secondary Link -->
+<div class="flex flex-wrap items-center gap-6 mb-10">
+<a class="bg-botanical-pine hover:bg-primary text-crisp-paper font-body-sm text-body-sm font-semibold px-6 py-3 rounded-xl transition-colors duration-150" href="#projects">
+            View Selected Work
+          </a>
+<a class="font-body-sm text-body-sm font-medium text-charcoal-ink underline underline-offset-4 decoration-stone-rule hover:decoration-charcoal-ink transition-colors duration-150" href="#contact">
+            Download CV
+          </a>
+</div>
+<!-- Monochrome Social Icon Buttons -->
+<div class="flex items-center gap-3">
+<a aria-label="GitHub" class="w-9 h-9 border border-stone-rule bg-crisp-paper hover:bg-stone-wash rounded-lg flex items-center justify-center text-charcoal-ink transition-colors duration-150" href="https://github.com" rel="noopener noreferrer" target="_blank">
+<svg aria-hidden="true" class="w-4 h-4" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" fill-rule="evenodd"></path>
+</svg>
+</a>
+<a aria-label="LinkedIn" class="w-9 h-9 border border-stone-rule bg-crisp-paper hover:bg-stone-wash rounded-lg flex items-center justify-center text-charcoal-ink transition-colors duration-150" href="https://linkedin.com" rel="noopener noreferrer" target="_blank">
+<svg aria-hidden="true" class="w-4 h-4" fill="currentColor" viewbox="0 0 24 24">
+<path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"></path>
+</svg>
+</a>
+<a aria-label="Email" class="w-9 h-9 border border-stone-rule bg-crisp-paper hover:bg-stone-wash rounded-lg flex items-center justify-center text-charcoal-ink transition-colors duration-150" href="mailto:imarjunpshaji@gmail.com">
+<span class="material-symbols-outlined text-[18px]">mail</span>
+</a>
+<a aria-label="Instagram" class="w-9 h-9 border border-stone-rule bg-crisp-paper hover:bg-stone-wash rounded-lg flex items-center justify-center text-charcoal-ink transition-colors duration-150" href="https://instagram.com" rel="noopener noreferrer" target="_blank">
+<svg aria-hidden="true" class="w-4 h-4" fill="currentColor" viewbox="0 0 24 24">
+<path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"></path>
+</svg>
+</a>
+</div>
+</div>
+<!-- Right Column (5 cols): Clean Vertical Portrait Frame -->
+<div class="lg:col-span-5 flex justify-center lg:justify-end">
+<div class="w-full max-w-[380px] aspect-[4/5] rounded-full overflow-hidden border border-stone-wash bg-stone-wash">
+<img class="w-full h-full object-cover grayscale" data-alt="A high-contrast black-and-white editorial portrait photograph of a smiling young South Asian male software developer wearing a minimalist dark crew-neck shirt. The subject is photographed from the chest up in a calm, gallery-airy studio setting with soft natural window lighting and a clean, matte neutral background. The aesthetic is restrained Swiss-editorial minimalism with crisp tonal depth, sharp focus, and zero decorative elements." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEeFYSOCRaNo0DBVSpxJkg17FqAkaNw2XvdtL01uhyJbYKOeeMutJTES-H9_GXbXvabiG16fqHa_59M0VhRB2hunfrGGgofbKxU8YdYQ_Xo8XJzflkSS9N6GaCV7NtpwmdOkfPtW6XvrHvMPG1yfgy_aKVPS1fPAnErDM1GrXCcfy7pKT-zK_6ZIUXKQ8JtrIVWgpQxSJcmxEaSl3ef0wGj-XitpNWfXlMHK3Jl_wUoqGmfQ3ll-bb0aXNOB5mng"/>
+</div>
+</div>
+</section>
+<!-- 3. Section 01 — About -->
+<section class="border-t border-stone-rule py-16 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" id="about">
+<!-- Left Narrow Column -->
+<div class="lg:col-span-4">
+<div class="flex items-baseline gap-3">
+<span class="font-label-md text-label-md text-warm-ash tabular-nums">01</span>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-md md:text-headline-md text-charcoal-ink">About</h2>
+</div>
+</div>
+<!-- Right Wider Column -->
+<div class="lg:col-span-8">
+<p class="font-body-lg text-body-lg text-graphite-body mb-10">
+          Software developer with experience shipping cross-platform mobile and web applications for enterprise clients and startups. Comfortable owning the full lifecycle from architecture and reactive state management through API/IoT integrations and store releases.
+        </p>
+<!-- 3-Row Hairline Ledger -->
+<div class="border-t border-stone-rule">
+<div class="py-5 border-b border-stone-rule grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6">
+<div class="md:col-span-4 font-body-md text-body-md font-semibold text-charcoal-ink">
+              Cross-Platform Engineering
+            </div>
+<div class="md:col-span-8 font-body-md text-body-md text-graphite-body">
+              Native iOS, Android, and Web applications from a unified Flutter codebase.
+            </div>
+</div>
+<div class="py-5 border-b border-stone-rule grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6">
+<div class="md:col-span-4 font-body-md text-body-md font-semibold text-charcoal-ink">
+              Architecture &amp; State
+            </div>
+<div class="md:col-span-8 font-body-md text-body-md text-graphite-body">
+              Modular codebases structured with Clean Architecture, Riverpod, and BLoC.
+            </div>
+</div>
+<div class="py-5 border-b border-stone-rule grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6">
+<div class="md:col-span-4 font-body-md text-body-md font-semibold text-charcoal-ink">
+              IoT &amp; Realtime Systems
+            </div>
+<div class="md:col-span-8 font-body-md text-body-md text-graphite-body">
+              Bluetooth Low Energy (BLE), MQTT, and WebSocket communication for connected hardware.
+            </div>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. Section 02 — Experience -->
+<section class="border-t border-stone-rule py-16 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" id="experience">
+<!-- Left Narrow Column -->
+<div class="lg:col-span-4">
+<div class="flex items-baseline gap-3">
+<span class="font-label-md text-label-md text-warm-ash tabular-nums">02</span>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-md md:text-headline-md text-charcoal-ink">Experience</h2>
+</div>
+</div>
+<!-- Right Wider Column: 3 Editorial Ledger Rows -->
+<div class="lg:col-span-8 border-t border-stone-rule">
+<!-- Row 1 -->
+<div class="py-6 border-b border-stone-rule grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6">
+<div class="md:col-span-4 flex flex-col items-start gap-2">
+<span class="font-label-md text-label-md text-warm-ash tabular-nums">Jul 2023 – Present</span>
+<span class="font-label-sm text-label-sm text-botanical-pine border border-botanical-pine/30 bg-secondary-fixed/40 px-2 py-0.5 rounded-lg">Current</span>
+</div>
+<div class="md:col-span-8">
+<h3 class="font-title-lg text-title-lg text-charcoal-ink mb-1">
+              Software Developer <span class="text-warm-ash font-normal">· Techwarelab</span>
+</h3>
+<ul class="mt-3 space-y-1.5 font-body-sm text-body-sm text-graphite-body list-disc list-inside">
+<li>Enterprise Flutter apps built with Clean Architecture, Riverpod, and BLoC</li>
+<li>GraphQL, REST, WebSocket, and BLE IoT hardware integrations</li>
+<li>Automated Play Store &amp; App Store CI/CD release pipelines</li>
+</ul>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="py-6 border-b border-stone-rule grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6">
+<div class="md:col-span-4">
+<span class="font-label-md text-label-md text-warm-ash tabular-nums">Jan 2023 – Jun 2023</span>
+</div>
+<div class="md:col-span-8">
+<h3 class="font-title-lg text-title-lg text-charcoal-ink mb-1">
+              Freelance Mobile Developer
+            </h3>
+<ul class="mt-3 space-y-1.5 font-body-sm text-body-sm text-graphite-body list-disc list-inside">
+<li>Custom Flutter applications and open-source Dart packages</li>
+<li>Stripe/Razorpay payment gateways and Firebase/Firestore backends</li>
+<li>Frame-rate and layout performance optimization across screen sizes</li>
+</ul>
+</div>
+</div>
+<!-- Row 3 -->
+<div class="py-6 border-b border-stone-rule grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6">
+<div class="md:col-span-4">
+<span class="font-label-md text-label-md text-warm-ash tabular-nums">Jul 2022 – Dec 2022</span>
+</div>
+<div class="md:col-span-8">
+<h3 class="font-title-lg text-title-lg text-charcoal-ink mb-1">
+              Flutter Developer Intern <span class="text-warm-ash font-normal">· Techfriar</span>
+</h3>
+<ul class="mt-3 space-y-1.5 font-body-sm text-body-sm text-graphite-body list-disc list-inside">
+<li>Core mobile modules delivered in agile sprint cycles</li>
+<li>Responsive UI components adhering to design specifications</li>
+<li>Unit testing and structured Git collaborative workflows</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. Section 03 — Skills & Toolkit -->
+<section class="border-t border-stone-rule py-16 md:py-20" id="skills">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+<div class="flex items-baseline gap-3">
+<span class="font-label-md text-label-md text-warm-ash tabular-nums">03</span>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-md md:text-headline-md text-charcoal-ink">Toolkit</h2>
+</div>
+<!-- Horizontal Text-Tab Category Filters -->
+<div aria-label="Skill categories" class="flex flex-wrap items-center gap-6 border-b border-stone-rule pb-px" role="tablist">
+<button class="skill-tab font-label-lg text-label-lg text-charcoal-ink border-b-2 border-charcoal-ink pb-2 -mb-px transition-colors duration-150" data-filter="all" type="button">All</button>
+<button class="skill-tab font-label-lg text-label-lg text-warm-ash hover:text-charcoal-ink pb-2 -mb-px transition-colors duration-150" data-filter="mobile" type="button">Mobile &amp; Core</button>
+<button class="skill-tab font-label-lg text-label-lg text-warm-ash hover:text-charcoal-ink pb-2 -mb-px transition-colors duration-150" data-filter="state" type="button">State Management</button>
+<button class="skill-tab font-label-lg text-label-lg text-warm-ash hover:text-charcoal-ink pb-2 -mb-px transition-colors duration-150" data-filter="backend" type="button">Backend &amp; Cloud</button>
+<button class="skill-tab font-label-lg text-label-lg text-warm-ash hover:text-charcoal-ink pb-2 -mb-px transition-colors duration-150" data-filter="tools" type="button">Tools &amp; Web</button>
+</div>
+</div>
+<!-- Hairline-Bordered Flat Grid (4 columns on desktop) -->
+<div class="grid grid-cols-2 md:grid-cols-4 border-t border-l border-stone-rule bg-crisp-paper" id="skills-grid">
+<!-- Flutter -->
+<div class="skill-cell p-5 border-r border-b border-stone-rule flex items-start gap-3.5" data-category="mobile">
+<span class="material-symbols-outlined text-[20px] text-charcoal-ink mt-0.5">flutter_dash</span>
+<div>
+<div class="font-body-md text-body-md font-semibold text-charcoal-ink">Flutter</div>
+<div class="font-label-sm text-label-sm text-warm-ash">Mobile &amp; Core</div>
+</div>
+</div>
+<!-- Dart -->
+<div class="skill-cell p-5 border-r border-b border-stone-rule flex items-start gap-3.5" data-category="mobile">
+<span class="material-symbols-outlined text-[20px] text-charcoal-ink mt-0.5">code</span>
+<div>
+<div class="font-body-md text-body-md font-semibold text-charcoal-ink">Dart</div>
+<div class="font-label-sm text-label-sm text-warm-ash">Mobile &amp; Core</div>
+</div>
+</div>
+<!-- Riverpod -->
+<div class="skill-cell p-5 border-r border-b border-stone-rule flex items-start gap-3.5" data-category="state">
+<span class="material-symbols-outlined text-[20px] text-charcoal-ink mt-0.5">account_tree</span>
+<div>
+<div class="font-body-md text-body-md font-semibold text-charcoal-ink">Riverpod</div>
+<div class="font-label-sm text-label-sm text-warm-ash">State Management</div>
+</div>
+</div>
+<!-- BLoC -->
+<div class="skill-cell p-5 border-r border-b border-stone-rule flex items-start gap-3.5" data-category="state">
+<span class="material-symbols-outlined text-[20px] text-charcoal-ink mt-0.5">hub</span>
+<div>
+<div class="font-body-md text-body-md font-semibold text-charcoal-ink">BLoC</div>
+<div class="font-label-sm text-label-sm text-warm-ash">State Management</div>
+</div>
+</div>
+<!-- GetX -->
+<div class="skill-cell p-5 border-r border-b border-stone-rule flex items-start gap-3.5" data-category="state">
+<span class="material-symbols-outlined text-[20px] text-charcoal-ink mt-0.5">bolt</span>
+<div>
+<div class="font-body-md text-body-md font-semibold text-charcoal-ink">GetX</div>
+<div class="font-label-sm text-label-sm text-warm-ash">State Management</div>
+</div>
+</div>
+<!-- Firebase -->
+<div class="skill-cell p-5 border-r border-b border-stone-rule flex items-start gap-3.5" data-category="backend">
+<span class="material-symbols-outlined text-[20px] text-charcoal-ink mt-0.5">cloud</span>
+<div>
+<div class="font-body-md text-body-md font-semibold text-charcoal-ink">Firebase</div>
+<div class="font-label-sm text-label-sm text-warm-ash">Backend &amp; Cloud</div>
+</div>
+</div>
+<!-- Node.js -->
+<div class="skill-cell p-5 border-r border-b border-stone-rule flex items-start gap-3.5" data-category="backend">
+<span class="material-symbols-outlined text-[20px] text-charcoal-ink mt-0.5">dns</span>
+<div>
+<div class="font-body-md text-body-md font-semibold text-charcoal-ink">Node.js</div>
+<div class="font-label-sm text-label-sm text-warm-ash">Backend &amp; Cloud</div>
+</div>
+</div>
+<!-- MongoDB -->
+<div class="skill-cell p-5 border-r border-b border-stone-rule flex items-start gap-3.5" data-category="backend">
+<span class="material-symbols-outlined text-[20px] text-charcoal-ink mt-0.5">database</span>
+<div>
+<div class="font-body-md text-body-md font-semibold text-charcoal-ink">MongoDB</div>
+<div class="font-label-sm text-label-sm text-warm-ash">Backend &amp; Cloud</div>
+</div>
+</div>
+<!-- GitHub -->
+<div class="skill-cell p-5 border-r border-b border-stone-rule flex items-start gap-3.5" data-category="tools">
+<span class="material-symbols-outlined text-[20px] text-charcoal-ink mt-0.5">commit</span>
+<div>
+<div class="font-body-md text-body-md font-semibold text-charcoal-ink">GitHub</div>
+<div class="font-label-sm text-label-sm text-warm-ash">Tools &amp; Web</div>
+</div>
+</div>
+<!-- HTML5 -->
+<div class="skill-cell p-5 border-r border-b border-stone-rule flex items-start gap-3.5" data-category="tools">
+<span class="material-symbols-outlined text-[20px] text-charcoal-ink mt-0.5">html</span>
+<div>
+<div class="font-body-md text-body-md font-semibold text-charcoal-ink">HTML5</div>
+<div class="font-label-sm text-label-sm text-warm-ash">Tools &amp; Web</div>
+</div>
+</div>
+<!-- CSS3 -->
+<div class="skill-cell p-5 border-r border-b border-stone-rule flex items-start gap-3.5" data-category="tools">
+<span class="material-symbols-outlined text-[20px] text-charcoal-ink mt-0.5">css</span>
+<div>
+<div class="font-body-md text-body-md font-semibold text-charcoal-ink">CSS3</div>
+<div class="font-label-sm text-label-sm text-warm-ash">Tools &amp; Web</div>
+</div>
+</div>
+<!-- Bootstrap -->
+<div class="skill-cell p-5 border-r border-b border-stone-rule flex items-start gap-3.5" data-category="tools">
+<span class="material-symbols-outlined text-[20px] text-charcoal-ink mt-0.5">grid_view</span>
+<div>
+<div class="font-body-md text-body-md font-semibold text-charcoal-ink">Bootstrap</div>
+<div class="font-label-sm text-label-sm text-warm-ash">Tools &amp; Web</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. Section 04 — Selected Work -->
+<section class="border-t border-stone-rule py-16 md:py-20" id="projects">
+<div class="flex items-baseline gap-3 mb-12">
+<span class="font-label-md text-label-md text-warm-ash tabular-nums">04</span>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-md md:text-headline-md text-charcoal-ink">Selected Work</h2>
+</div>
+<div class="space-y-16 md:space-y-24">
+<!-- Project 1: Image Left / Text Right -->
+<article class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+<div class="lg:col-span-7 bg-stone-wash border border-stone-rule rounded-xl p-6 md:p-8">
+<div class="aspect-[16/10] w-full overflow-hidden rounded-lg border border-stone-rule bg-crisp-paper">
+<img class="w-full h-full object-cover" data-alt="A crisp, flat-lay digital UI screenshot of a minimalist PDF Invoice Generator web application built in Flutter Web. The interface features clean white paper surfaces, hairline 1px borders, structured tabular line-item rows, and muted botanical green accents. The composition is framed inside a warm alabaster and stone-wash Swiss-editorial presentation with bright, even studio lighting and zero dark gradient overlays." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjZ5cMeYjEV97hLsBAeFcXJEBw0FTzkSzZe-momOwqHigu8S-fR-dXl2vUZs_mA2acgKyPz5lSSo22_LQFDumU4ftszvxHb1oEon6-OWLgQdHsOx1b0uNesn8_ihBQQA2iesSYfnOqag36XNYlPRL6RZOUC_ZU9Lmdlye3TsTI1UfGZ5TvC3UfJENz5HfqPd_OBO-O2Hxy7okHHIfLFortgfCvE8-al1iB1xoDc4PUyjwwvxDxgtzk8MWFDjVNkw"/>
+</div>
+</div>
+<div class="lg:col-span-5 flex flex-col items-start">
+<span class="font-label-sm text-label-sm text-warm-ash uppercase tracking-wider mb-3">Flutter · Riverpod · PDF · Dart</span>
+<h3 class="font-headline-md text-headline-md text-charcoal-ink mb-4">PDF Invoice Generator</h3>
+<p class="font-body-md text-body-md text-graphite-body mb-6">
+              A Flutter Web application for generating, previewing, and exporting structured PDF invoices. Built with Riverpod for reactive state management and the pdf/printing packages for pixel-accurate document rendering.
+            </p>
+<div class="flex items-center gap-6">
+<a class="bg-botanical-pine hover:bg-primary text-crisp-paper font-body-sm text-body-sm font-semibold px-5 py-2.5 rounded-lg transition-colors duration-150" href="https://github.com" rel="noopener noreferrer" target="_blank">
+                Live App ↗
+              </a>
+<a class="font-body-sm text-body-sm font-medium text-charcoal-ink underline underline-offset-4 decoration-stone-rule hover:decoration-charcoal-ink transition-colors duration-150" href="https://github.com" rel="noopener noreferrer" target="_blank">
+                Source
+              </a>
+</div>
+</div>
+</article>
+<!-- Project 2: Text Left / Image Right -->
+<article class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+<div class="lg:col-span-5 order-2 lg:order-1 flex flex-col items-start">
+<span class="font-label-sm text-label-sm text-warm-ash uppercase tracking-wider mb-3">Dart · Flutter · pub.dev · Open Source</span>
+<h3 class="font-headline-md text-headline-md text-charcoal-ink mb-4">SimplyDate</h3>
+<p class="font-body-md text-body-md text-graphite-body mb-6">
+              An open-source Flutter and Dart date formatting package providing clean ordinal suffixes, human-readable relative time calculations, and zero-dependency utility extensions.
+            </p>
+<div class="flex items-center gap-6">
+<a class="bg-botanical-pine hover:bg-primary text-crisp-paper font-body-sm text-body-sm font-semibold px-5 py-2.5 rounded-lg transition-colors duration-150" href="https://pub.dev" rel="noopener noreferrer" target="_blank">
+                View on pub.dev ↗
+              </a>
+<a class="font-body-sm text-body-sm font-medium text-charcoal-ink underline underline-offset-4 decoration-stone-rule hover:decoration-charcoal-ink transition-colors duration-150" href="https://github.com" rel="noopener noreferrer" target="_blank">
+                Source
+              </a>
+</div>
+</div>
+<div class="lg:col-span-7 order-1 lg:order-2 bg-stone-wash border border-stone-rule rounded-xl p-6 md:p-8">
+<div class="aspect-[16/10] w-full overflow-hidden rounded-lg border border-stone-rule bg-crisp-paper">
+<img class="w-full h-full object-cover" data-alt="A clean, crisp white pub.dev Dart package documentation card preview for SimplyDate, displaying monospace code snippets, version badges, and ordinal date formatting examples. The screenshot is framed on a matte stone-wash surface with 1px hairline borders, bright gallery-airy lighting, and a restrained Swiss-editorial aesthetic with charcoal ink typography and subtle botanical pine highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhPugJw0OJnWkP_B6FWaDcstVBgPlRjYgWOiAOJ4cJTtrhvSluvEUbSxk8ML6WpHVjNHFTBXLEVdfI76Sl3Ds1qmJtBcEWaWAHGhkmullcN9JgZ9byC999bltZ7ZJMwKIapwbTi2Wa5nsTrrL1EHivmbIHSh1eyf1MgYXkWPYijt4LNnrNhRpUqowR9J-qwBubeOEn6Z-i-CbcjSwDJPAXeZjGd_6Q7a6QdGhcluRin00khbGLwypK6QLHHXHxVQ"/>
+</div>
+</div>
+</article>
+</div>
+</section>
+<!-- 7. Section 05 — Contact -->
+<section class="border-t border-stone-rule py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" id="contact">
+<!-- Left Narrow Column -->
+<div class="lg:col-span-4">
+<div class="flex items-baseline gap-3">
+<span class="font-label-md text-label-md text-warm-ash tabular-nums">05</span>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-md md:text-headline-md text-charcoal-ink">Contact</h2>
+</div>
+</div>
+<!-- Right Wider Column -->
+<div class="lg:col-span-8">
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-charcoal-ink mb-4">
+          Start a conversation.
+        </h3>
+<p class="font-body-lg text-body-lg text-graphite-body max-w-[54ch] mb-8">
+          Open to senior Flutter roles, architecture consulting, or freelance builds. Write directly or connect on GitHub and LinkedIn.
+        </p>
+<!-- Interactive Crisp Paper Hairline Box -->
+<div class="bg-crisp-paper border border-stone-rule rounded-xl p-4 md:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-w-xl mb-6">
+<span class="font-label-lg text-label-lg text-charcoal-ink select-all" id="contact-email">imarjunpshaji@gmail.com</span>
+<div class="flex items-center gap-3">
+<button class="border border-stone-rule bg-crisp-paper hover:bg-stone-wash text-charcoal-ink font-body-sm text-body-sm font-medium px-4 py-2 rounded-lg transition-colors duration-150" id="copy-email-btn" type="button">
+              Copy
+            </button>
+<a class="bg-botanical-pine hover:bg-primary text-crisp-paper font-body-sm text-body-sm font-semibold px-4 py-2 rounded-lg transition-colors duration-150" href="mailto:imarjunpshaji@gmail.com">
+              Send Email
+            </a>
+</div>
+</div>
+<p class="font-label-md text-label-md text-warm-ash">
+          Kerala, India · Available for remote work
+        </p>
+</div>
+</section>
+</main>
+<!-- 8. Footer -->
+<footer class="w-full bg-warm-alabaster border-t border-stone-rule">
+<div class="flex flex-col md:flex-row justify-between items-center w-full max-w-[1160px] mx-auto px-6 md:px-10 py-8 gap-4">
+<div class="font-body-sm text-body-sm text-warm-ash">
+        © 2026 Arjun P Shaji
+      </div>
+<div class="flex items-center gap-6">
+<span class="font-body-sm text-body-sm text-warm-ash">Built with Flutter &amp; Dart</span>
+<a class="font-label-md text-label-md text-charcoal-ink hover:text-botanical-pine transition-colors duration-150" href="#top">
+          Back to top ↑
+        </a>
+</div>
+</div>
+</footer>
+<script>
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+      mobileMenu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+        });
+      });
+    }
+
+    // Skills category filter
+    const skillTabs = document.querySelectorAll('.skill-tab');
+    const skillCells = document.querySelectorAll('.skill-cell');
+
+    skillTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const filter = tab.getAttribute('data-filter');
+
+        skillTabs.forEach((t) => {
+          t.classList.remove('text-charcoal-ink', 'border-b-2', 'border-charcoal-ink');
+          t.classList.add('text-warm-ash');
+        });
+        tab.classList.remove('text-warm-ash');
+        tab.classList.add('text-charcoal-ink', 'border-b-2', 'border-charcoal-ink');
+
+        skillCells.forEach((cell) => {
+          const category = cell.getAttribute('data-category');
+          if (filter === 'all' || category === filter) {
+            cell.classList.remove('hidden');
+          } else {
+            cell.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    // Copy email to clipboard
+    const copyBtn = document.getElementById('copy-email-btn');
+    const emailEl = document.getElementById('contact-email');
+    if (copyBtn && emailEl) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(emailEl.textContent.trim());
+          const originalText = copyBtn.textContent;
+          copyBtn.textContent = 'Copied';
+          setTimeout(() => {
+            copyBtn.textContent = originalText;
+          }, 1800);
+        } catch (err) {
+          // Fallback selection
+          const range = document.createRange();
+          range.selectNodeContents(emailEl);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+      });
+    }
+  </script>
+</body></html>

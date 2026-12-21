@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:my_portfolio/modules/contact/view/contacts_section.dart';
-import 'package:my_portfolio/support/helper.dart';
-import 'package:provider/provider.dart';
-import 'package:my_portfolio/providers/portfolio_provider.dart';
 import 'package:my_portfolio/modules/hero/widgets/name_widget.dart';
 import 'package:my_portfolio/modules/hero/widgets/profile_image_widget.dart';
+import 'package:my_portfolio/providers/portfolio_provider.dart';
+import 'package:my_portfolio/support/helper.dart';
 import 'package:my_portfolio/theme/app_theme.dart';
-import 'package:my_portfolio/theme/widgets/liquid_glass.dart';
+import 'package:my_portfolio/theme/widgets/editorial_widgets.dart';
+import 'package:provider/provider.dart';
 
 class HeroSection extends StatelessWidget {
   final VoidCallback? onViewProjects;
@@ -20,112 +20,118 @@ class HeroSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth < 900;
-
     final tagline = context.select<PortfolioProvider, String>(
-      (p) => p.profile?.tagline ?? "Senior Flutter & Mobile Developer",
+      (p) => p.profile?.tagline ?? 'Senior Flutter & Mobile Developer',
     );
     final cvUrl = context.select<PortfolioProvider, String?>(
       (p) => p.profile?.cvUrl,
     );
+    final location = context.select<PortfolioProvider, String>(
+      (p) => p.profile?.location ?? 'Kerala, India',
+    );
 
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 1200),
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 24.0 : 40.0,
-        vertical: isMobile ? 30.0 : 70.0,
-      ),
-      child: isMobile
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isCompact = constraints.maxWidth < AppBreakpoints.compact;
+        final verticalPadding = isCompact ? 48.0 : 88.0;
+
+        if (isCompact) {
+          return Padding(
+            padding: EdgeInsets.symmetric(vertical: verticalPadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const ProfileImageWidget(),
-                const SizedBox(height: 36),
-                const NameWidget(),
+                NameWidget(location: location, isCompact: true),
                 const SizedBox(height: 16),
-                _HeroTagline(tagline: tagline, isMobile: true),
+                _HeroIntro(tagline: tagline, isCompact: true),
                 const SizedBox(height: 28),
-                _CtaButtons(
-                  isMobile: true,
+                _HeroActions(
                   cvUrl: cvUrl,
                   onViewProjects: onViewProjects,
-                  onContact: onContact,
+                  isCompact: true,
                 ),
-                const SizedBox(height: 32),
-                const SocialLinksBar(),
-              ],
-            )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // Left Column: Text & Actions
-                Expanded(
-                  flex: 6,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const NameWidget(),
-                      const SizedBox(height: 20),
-                      _HeroTagline(tagline: tagline, isMobile: false),
-                      const SizedBox(height: 32),
-                      _CtaButtons(
-                        isMobile: false,
-                        cvUrl: cvUrl,
-                        onViewProjects: onViewProjects,
-                        onContact: onContact,
-                      ),
-                      const SizedBox(height: 36),
-                      const SocialLinksBar(),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 48),
-                // Right Column: Avatar & Glow
-                const Expanded(
-                  flex: 5,
-                  child: ProfileImageWidget(),
-                ),
+                const SizedBox(height: 24),
+                const SocialLinksBar(centered: false),
+                const SizedBox(height: 40),
+                const ProfileImageWidget(isCompact: true),
               ],
             ),
+          );
+        }
+
+        return Padding(
+          padding: EdgeInsets.symmetric(vertical: verticalPadding),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                flex: 7,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    NameWidget(location: location, isCompact: false),
+                    const SizedBox(height: 18),
+                    _HeroIntro(tagline: tagline, isCompact: false),
+                    const SizedBox(height: 32),
+                    _HeroActions(
+                      cvUrl: cvUrl,
+                      onViewProjects: onViewProjects,
+                      isCompact: false,
+                    ),
+                    const SizedBox(height: 28),
+                    const SocialLinksBar(centered: false),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 64),
+              const Expanded(
+                flex: 5,
+                child: ProfileImageWidget(isCompact: false),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
 
-class _HeroTagline extends StatelessWidget {
+class _HeroIntro extends StatelessWidget {
   final String tagline;
-  final bool isMobile;
+  final bool isCompact;
 
-  const _HeroTagline({required this.tagline, required this.isMobile});
+  const _HeroIntro({required this.tagline, required this.isCompact});
 
   @override
   Widget build(BuildContext context) {
-    final colors = appColor(context)!;
+    final colors = appColor(context);
+    final roleLine = tagline.endsWith('.') ? tagline : '$tagline.';
+
     return Column(
-      crossAxisAlignment:
-          isMobile ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          tagline,
-          textAlign: isMobile ? TextAlign.center : TextAlign.start,
+          roleLine,
           style: TextStyle(
-            fontSize: isMobile ? 20 : 26,
-            fontWeight: FontWeight.w700,
-            color: colors.secondaryText ?? const Color(0xffC084FC),
             fontFamily: 'Manrope',
+            fontSize: isCompact ? 19 : 23,
+            fontWeight: FontWeight.w600,
+            color: colors.accent,
+            letterSpacing: -0.4,
+            height: 1.3,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 18),
         ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 580),
+          constraints: const BoxConstraints(maxWidth: 500),
           child: Text(
-            "Architecting high-performance, responsive cross-platform apps with Clean Architecture, reactive state management (Riverpod/BLoC), and seamless cloud & IoT integrations.",
-            textAlign: isMobile ? TextAlign.center : TextAlign.start,
+            'I build cross-platform mobile and web applications with Flutter and Dart, focused on clean architecture, predictable state management, and dependable performance.',
             style: TextStyle(
-              fontSize: isMobile ? 15 : 17,
-              height: 1.6,
-              color: colors.subText ?? const Color(0xff94A3B8),
               fontFamily: 'Manrope',
+              fontSize: isCompact ? 15.5 : 17,
+              fontWeight: FontWeight.w400,
+              color: colors.secondaryText,
+              height: 1.62,
             ),
           ),
         ),
@@ -134,56 +140,38 @@ class _HeroTagline extends StatelessWidget {
   }
 }
 
-class _CtaButtons extends StatelessWidget {
-  final bool isMobile;
+class _HeroActions extends StatelessWidget {
   final String? cvUrl;
   final VoidCallback? onViewProjects;
-  final VoidCallback? onContact;
+  final bool isCompact;
 
-  const _CtaButtons({
-    required this.isMobile,
-    this.cvUrl,
-    this.onViewProjects,
-    this.onContact,
+  const _HeroActions({
+    required this.cvUrl,
+    required this.onViewProjects,
+    required this.isCompact,
   });
 
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 16,
-      runSpacing: 14,
-      alignment: isMobile ? WrapAlignment.center : WrapAlignment.start,
+      spacing: 20,
+      runSpacing: 12,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        // Primary Button: Explore Projects (Liquid Glass)
         if (onViewProjects != null)
-          LiquidGlassButton(
-            label: "Explore Projects",
-            icon: Icons.arrow_downward_rounded,
-            primaryColor: const Color(0xff8B5CF6),
-            secondaryColor: const Color(0xff06B6D4),
-            padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 15),
-            onTap: onViewProjects!,
+          EditorialButton(
+            label: 'View Selected Work',
+            variant: EditorialButtonVariant.primary,
+            padding: EdgeInsets.symmetric(
+              horizontal: isCompact ? 22 : 24,
+              vertical: 14,
+            ),
+            onPressed: onViewProjects!,
           ),
-
-        // Secondary Button: Get in Touch (Liquid Frosted Glass)
-        if (onContact != null)
-          LiquidGlassButton(
-            label: "Get in Touch",
-            icon: Icons.mail_outline_rounded,
-            isSecondary: true,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
-            onTap: onContact!,
-          ),
-
-        // Download CV Button (Liquid Glass Cyan)
         if (cvUrl != null && cvUrl!.isNotEmpty)
-          LiquidGlassButton(
-            label: "Download CV",
-            icon: Icons.download_rounded,
-            primaryColor: const Color(0xff0284C7),
-            secondaryColor: const Color(0xff38BDF8),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-            onTap: () => launchAppUrl(cvUrl!),
+          EditorialTextLink(
+            label: 'Download CV',
+            onPressed: () => launchAppUrl(cvUrl!),
           ),
       ],
     );
