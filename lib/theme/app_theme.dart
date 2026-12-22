@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_portfolio/theme/app_colors.dart';
+import 'package:my_portfolio/theme/haptic_theme.dart';
 
 /// Shared adaptive layout breakpoints.
 abstract final class AppBreakpoints {
@@ -7,6 +8,25 @@ abstract final class AppBreakpoints {
   static const double expanded = 1024.0;
   static const double contentMaxWidth = 1440.0;
   static const double gutter = 24.0;
+  static const double navHeight = 64.0;
+}
+
+/// Formal spacing rhythm tokens across sections and architectural frames.
+abstract final class AppSpacing {
+  static const double xxs = 4.0;
+  static const double xs = 8.0;
+  static const double sm = 12.0;
+  static const double md = 16.0;
+  static const double lg = 24.0;
+  static const double xl = 32.0;
+  static const double xxl = 48.0;
+  static const double sectionCompact = 64.0;
+  static const double sectionDesktop = 108.0;
+}
+
+/// Architectural radii tokens (strict 0px editorial brutalist geometry).
+abstract final class AppRadii {
+  static const BorderRadius sharp = BorderRadius.zero;
 }
 
 /// Manages active dark (Obsidian) / light (Warm Bone) polarity mode.
@@ -34,7 +54,7 @@ AppColors appColor(BuildContext context) {
   return Theme.of(context).extension<AppColors>() ?? AppColors.obsidian;
 }
 
-/// Ultra-condensed black uppercase display typography (Sofia Sans Extra Condensed).
+/// Voice 1 — Monumental ultra-condensed display typography (Sofia Sans Extra Condensed).
 TextStyle displayStyle(
   BuildContext context, {
   double fontSize = 56,
@@ -56,14 +76,35 @@ TextStyle displayStyle(
   );
 }
 
-/// Technical monospace typography (Martian Mono) with tabular figures.
-TextStyle monoStyle(
+/// Voice 2 — Calm, legible editorial body prose (Manrope).
+TextStyle bodyStyle(
   BuildContext context, {
-  double fontSize = 11.5,
+  double fontSize = 14.5,
   FontWeight fontWeight = FontWeight.w400,
   Color? color,
-  double letterSpacing = 0.45,
-  double height = 1.55,
+  double height = 1.62,
+  double letterSpacing = -0.05,
+}) {
+  final colors = appColor(context);
+  return TextStyle(
+    fontFamily: 'Manrope',
+    fontFamilyFallback: const ['-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+    fontSize: fontSize,
+    fontWeight: fontWeight,
+    color: color ?? colors.bodyText,
+    height: height,
+    letterSpacing: letterSpacing,
+  );
+}
+
+/// Voice 3 — Technical monospace metadata, indices, nav, and CTAs (Martian Mono).
+TextStyle monoStyle(
+  BuildContext context, {
+  double fontSize = 11,
+  FontWeight fontWeight = FontWeight.w400,
+  Color? color,
+  double letterSpacing = 0.5,
+  double height = 1.45,
 }) {
   final colors = appColor(context);
   return TextStyle(
@@ -107,7 +148,7 @@ ThemeData _buildTheme(AppColors c, Brightness brightness) {
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(
         color: c.bone,
-        borderRadius: BorderRadius.zero,
+        borderRadius: AppRadii.sharp,
       ),
       textStyle: TextStyle(
         fontFamily: 'MartianMono',
@@ -118,11 +159,11 @@ ThemeData _buildTheme(AppColors c, Brightness brightness) {
     ),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: c.accent,
-      selectionColor: c.accent.withValues(alpha: 0.3),
+      selectionColor: c.accent.withValues(alpha: 0.28),
       selectionHandleColor: c.bone,
     ),
-    fontFamily: 'MartianMono',
-    extensions: [c],
+    fontFamily: 'Manrope',
+    extensions: [c, HapticTheme.standard],
   );
 }
 

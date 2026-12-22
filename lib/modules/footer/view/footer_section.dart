@@ -38,7 +38,9 @@ class FooterSection extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isCompact = constraints.maxWidth < AppBreakpoints.compact;
+          // Use a wider threshold so copyright + 4 social cells + TOP never
+          // overflow on 768px–959px tablet viewports.
+          final isCompact = constraints.maxWidth < 960;
 
           if (isCompact) {
             return Column(
@@ -117,6 +119,8 @@ class FooterSection extends StatelessWidget {
                   child: Center(
                     child: Text(
                       copyright,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: monoStyle(
                         context,
                         fontSize: 10.5,

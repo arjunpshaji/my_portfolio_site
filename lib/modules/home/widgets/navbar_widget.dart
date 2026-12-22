@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:my_portfolio/models/projects.dart';
 import 'package:my_portfolio/providers/portfolio_provider.dart';
 import 'package:my_portfolio/theme/app_theme.dart';
+import 'package:my_portfolio/theme/haptic_theme.dart';
 import 'package:my_portfolio/theme/widgets/editorial_widgets.dart';
 import 'package:my_portfolio/theme/widgets/motion_primitives.dart';
 import 'package:provider/provider.dart';
@@ -307,7 +308,10 @@ class _NavBoxCellState extends State<_NavBoxCell> {
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: GestureDetector(
-        onTap: widget.onTap,
+        onTap: () {
+          fireHaptic(context, (h) => h.select);
+          widget.onTap();
+        },
         behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
           duration: MotionTokens.fast,
@@ -334,7 +338,7 @@ class _NavBoxCellState extends State<_NavBoxCell> {
   }
 }
 
-class _FeaturedWorkCell extends StatelessWidget {
+class _FeaturedWorkCell extends StatefulWidget {
   final String projectTitle;
   final VoidCallback onTap;
 
@@ -344,43 +348,70 @@ class _FeaturedWorkCell extends StatelessWidget {
   });
 
   @override
+  State<_FeaturedWorkCell> createState() => _FeaturedWorkCellState();
+}
+
+class _FeaturedWorkCellState extends State<_FeaturedWorkCell> {
+  bool _isHovered = false;
+
+  @override
   Widget build(BuildContext context) {
     final colors = appColor(context);
-    return _NavBoxCell(
-      leftBorder: true,
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      onTap: onTap,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              color: colors.surface,
-              border: Border.all(color: colors.borderStrong, width: 1),
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: _NavBoxCell(
+        leftBorder: true,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        onTap: widget.onTap,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                color: colors.surface,
+                border: Border.all(
+                  color: _isHovered ? colors.accent : colors.borderStrong,
+                  width: 1,
+                ),
+              ),
+              padding: const EdgeInsets.all(3),
+              child: MonochromeAssetIcon(
+                assetPath: 'assets/icons/dart_logo.png',
+                size: 14,
+                showColor: _isHovered,
+                lightTint: true,
+              ),
             ),
-            padding: const EdgeInsets.all(2),
-            child: Image.asset(
-              'assets/icons/dart_logo.png',
-              fit: BoxFit.contain,
+            const SizedBox(width: 10),
+            Text(
+              'LATEST · ',
+              style: monoStyle(
+                context,
+                fontSize: 10,
+                color: colors.mutedText,
+                letterSpacing: 0.55,
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            'Latest work: ',
-            style: monoStyle(context, fontSize: 10.5, color: colors.mutedText),
-          ),
-          Text(
-            projectTitle,
-            style: monoStyle(
-              context,
-              fontSize: 10.5,
-              color: colors.bone,
-              fontWeight: FontWeight.w500,
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 180),
+              child: Text(
+                widget.projectTitle.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: monoStyle(
+                  context,
+                  fontSize: 10,
+                  color: colors.bone,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.5,
+                ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -412,7 +443,10 @@ class _NavLinkCellState extends State<_NavLinkCell> {
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: GestureDetector(
-        onTap: widget.onTap,
+        onTap: () {
+          fireHaptic(context, (h) => h.select);
+          widget.onTap();
+        },
         behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
           duration: MotionTokens.slotRoll,

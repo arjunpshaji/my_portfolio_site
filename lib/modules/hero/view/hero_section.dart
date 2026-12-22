@@ -32,7 +32,7 @@ class HeroSection extends StatelessWidget {
         const horizontalGutter = AppBreakpoints.gutter;
         final topPad = isCompact ? 18.0 : 22.0;
         final imageWidth = constraints.maxWidth - (horizontalGutter * 2);
-        final imageHeight = isCompact ? imageWidth * 0.75 : imageWidth / 2.1;
+        final imageHeight = isCompact ? imageWidth * 0.75 : imageWidth / 2.15;
         final maxMastheadHeight = isCompact ? 96.0 : 210.0;
         final maxStickyTravel = (imageHeight * 0.85).clamp(0.0, imageHeight);
 
@@ -65,7 +65,6 @@ class HeroSection extends StatelessWidget {
                     ValueListenableBuilder<double>(
                       valueListenable: scrollOffset!,
                       builder: (context, offset, child) {
-                        // Lock masthead flush below navbar while portrait glides behind
                         final clampedDy =
                             (offset - topPad).clamp(0.0, maxStickyTravel);
                         return Transform.translate(
@@ -84,7 +83,7 @@ class HeroSection extends StatelessWidget {
                 ],
               ),
 
-              // Architectural 3-cell hairline metadata strip
+              // Architectural 3-cell hairline metadata strip (fixed height on desktop)
               Container(
                 decoration: BoxDecoration(
                   color: colors.background,
@@ -107,7 +106,7 @@ class HeroSection extends StatelessWidget {
                               tagline.toUpperCase(),
                               style: monoStyle(
                                 context,
-                                fontSize: 10.5,
+                                fontSize: 10,
                                 color: colors.bone,
                                 letterSpacing: 0.5,
                               ),
@@ -116,10 +115,15 @@ class HeroSection extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  location.toUpperCase(),
-                                  style: monoStyle(context, fontSize: 10.5),
+                                Flexible(
+                                  child: Text(
+                                    location.toUpperCase(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: monoStyle(context, fontSize: 10),
+                                  ),
                                 ),
+                                const SizedBox(width: 8),
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -129,7 +133,7 @@ class HeroSection extends StatelessWidget {
                                       'AVAILABLE',
                                       style: monoStyle(
                                         context,
-                                        fontSize: 10.5,
+                                        fontSize: 10,
                                         color: colors.bone,
                                       ),
                                     ),
@@ -140,7 +144,8 @@ class HeroSection extends StatelessWidget {
                           ],
                         ),
                       )
-                    : IntrinsicHeight(
+                    : SizedBox(
+                        height: 46,
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -164,10 +169,7 @@ class HeroSection extends StatelessWidget {
                             Expanded(
                               flex: 4,
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 18,
-                                  vertical: 14,
-                                ),
+                                padding: const EdgeInsets.symmetric(horizontal: 18),
                                 child: Align(
                                   alignment: Alignment.centerRight,
                                   child: Row(
@@ -182,7 +184,7 @@ class HeroSection extends StatelessWidget {
                                           overflow: TextOverflow.ellipsis,
                                           style: monoStyle(
                                             context,
-                                            fontSize: 10.5,
+                                            fontSize: 10,
                                             color: colors.bone,
                                             letterSpacing: 0.55,
                                           ),
@@ -222,7 +224,7 @@ class _MetaStripCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = appColor(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 18),
       alignment: alignment,
       decoration: BoxDecoration(
         border: rightBorder
@@ -235,7 +237,7 @@ class _MetaStripCell extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: monoStyle(
           context,
-          fontSize: 10.5,
+          fontSize: 10,
           color: color ?? colors.mutedText,
           letterSpacing: 0.55,
         ),

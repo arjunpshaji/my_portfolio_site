@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:my_portfolio/theme/app_theme.dart';
+import 'package:my_portfolio/theme/haptic_theme.dart';
 import 'package:my_portfolio/theme/widgets/motion_primitives.dart';
 
 /// Monumental edge-to-edge uppercase condensed masthead / section title.
@@ -101,12 +102,14 @@ class BrutalistButton extends StatefulWidget {
 class _BrutalistButtonState extends State<BrutalistButton> {
   bool _isHovered = false;
   bool _isFocused = false;
+  bool _isPressed = false;
 
   @override
   Widget build(BuildContext context) {
     final colors = appColor(context);
+    final dur = resolveMotion(context, MotionTokens.invert);
+    final pressDur = resolveMotion(context, MotionTokens.press);
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    final dur = reducedMotion ? Duration.zero : MotionTokens.invert;
 
     final Color bg;
     final Color fg;
@@ -114,19 +117,22 @@ class _BrutalistButtonState extends State<BrutalistButton> {
 
     switch (widget.variant) {
       case BrutalistButtonVariant.outlinedDark:
-        bg = _isHovered ? colors.bone : Colors.transparent;
-        fg = _isHovered ? colors.boneInk : colors.bone;
-        borderColor =
-            (_isHovered || _isFocused) ? colors.bone : colors.borderStrong;
+        bg = (_isHovered || _isPressed) ? colors.bone : Colors.transparent;
+        fg = (_isHovered || _isPressed) ? colors.boneInk : colors.bone;
+        borderColor = (_isHovered || _isFocused || _isPressed)
+            ? colors.bone
+            : colors.borderStrong;
         break;
       case BrutalistButtonVariant.filledBone:
         bg = _isHovered ? colors.background : colors.bone;
         fg = _isHovered ? colors.bone : colors.boneInk;
-        borderColor = _isHovered ? colors.bone : (_isFocused ? colors.accent : bg);
+        borderColor = _isHovered
+            ? colors.bone
+            : (_isFocused ? colors.accent : bg);
         break;
       case BrutalistButtonVariant.outlinedBone:
-        bg = _isHovered ? colors.boneInk : Colors.transparent;
-        fg = _isHovered ? colors.bone : colors.boneInk;
+        bg = (_isHovered || _isPressed) ? colors.boneInk : Colors.transparent;
+        fg = (_isHovered || _isPressed) ? colors.bone : colors.boneInk;
         borderColor = colors.boneInk;
         break;
     }
@@ -138,6 +144,7 @@ class _BrutalistButtonState extends State<BrutalistButton> {
       actions: <Type, Action<Intent>>{
         ActivateIntent: CallbackAction<ActivateIntent>(
           onInvoke: (_) {
+            fireHaptic(context, (h) => h.commit);
             widget.onPressed();
             return null;
           },
@@ -147,50 +154,61 @@ class _BrutalistButtonState extends State<BrutalistButton> {
         button: true,
         label: widget.label,
         child: GestureDetector(
-          onTap: widget.onPressed,
-          child: AnimatedContainer(
-            duration: dur,
+          onTapDown: (_) => setState(() => _isPressed = true),
+          onTapCancel: () => setState(() => _isPressed = false),
+          onTapUp: (_) => setState(() => _isPressed = false),
+          onTap: () {
+            fireHaptic(context, (h) => h.commit);
+            widget.onPressed();
+          },
+          child: AnimatedScale(
+            scale: (!reducedMotion && _isPressed) ? 0.975 : 1.0,
+            duration: pressDur,
             curve: MotionTokens.easeOutQuintic,
-            constraints: BoxConstraints(minHeight: widget.minHeight),
-            padding: widget.padding,
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.zero,
-              border: Border.all(color: borderColor, width: 1),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: AnimatedDefaultTextStyle(
-                    duration: dur,
-                    curve: MotionTokens.easeOutQuintic,
-                    style: monoStyle(
-                      context,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
+            child: AnimatedContainer(
+              duration: _isPressed ? pressDur : dur,
+              curve: MotionTokens.easeOutQuintic,
+              constraints: BoxConstraints(minHeight: widget.minHeight),
+              padding: widget.padding,
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.zero,
+                border: Border.all(color: borderColor, width: 1),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: AnimatedDefaultTextStyle(
+                      duration: _isPressed ? pressDur : dur,
+                      curve: MotionTokens.easeOutQuintic,
+                      style: monoStyle(
+                        context,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: fg,
+                        letterSpacing: 0.6,
+                        height: 1.1,
+                      ),
+                      child: Text(
+                        widget.label.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                  if (widget.trailingIcon != null) ...[
+                    const SizedBox(width: 8),
+                    DiagonalArrowSlot(
                       color: fg,
-                      letterSpacing: 0.6,
-                      height: 1.1,
+                      size: 13,
+                      icon: widget.trailingIcon!,
+                      isHovered: _isHovered || _isPressed,
                     ),
-                    child: Text(
-                      widget.label.toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-                if (widget.trailingIcon != null) ...[
-                  const SizedBox(width: 8),
-                  DiagonalArrowSlot(
-                    color: fg,
-                    size: 13,
-                    icon: widget.trailingIcon!,
-                    isHovered: _isHovered,
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -243,7 +261,10 @@ class CircularArrowButton extends StatelessWidget {
       button: true,
       label: isExpanded ? 'Collapse details' : 'Expand details',
       child: InkWell(
-        onTap: onPressed,
+        onTap: () {
+          fireHaptic(context, (h) => h.select);
+          onPressed();
+        },
         customBorder: const CircleBorder(),
         child: AnimatedContainer(
           duration: dur,
@@ -292,7 +313,7 @@ class DisplayMarquee extends StatefulWidget {
 }
 
 class _DisplayMarqueeState extends State<DisplayMarquee>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final Ticker _ticker;
   final ValueNotifier<double> _offsetNotifier = ValueNotifier<double>(0.0);
   Duration _lastElapsed = Duration.zero;
@@ -301,13 +322,45 @@ class _DisplayMarqueeState extends State<DisplayMarquee>
   double _scrollBoost = 0.0;
   double _lastScrollOffset = 0.0;
   bool _isHovered = false;
+  bool _appActive = true;
+  bool _routeCurrent = true;
+  bool _reducedMotion = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _lastScrollOffset = widget.scrollOffset?.value ?? 0.0;
     widget.scrollOffset?.addListener(_onScrollDelta);
-    _ticker = createTicker(_onTick)..start();
+    _ticker = createTicker(_onTick);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _routeCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+    _reducedMotion = MediaQuery.disableAnimationsOf(context);
+    _syncTickerState();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appActive = state == AppLifecycleState.resumed;
+    _syncTickerState();
+  }
+
+  void _syncTickerState() {
+    final shouldRun = _appActive && _routeCurrent && !_reducedMotion;
+    if (shouldRun) {
+      if (!_ticker.isActive) {
+        _lastElapsed = Duration.zero;
+        _ticker.start();
+      }
+    } else {
+      if (_ticker.isActive) {
+        _ticker.stop();
+      }
+    }
   }
 
   @override
@@ -321,14 +374,19 @@ class _DisplayMarqueeState extends State<DisplayMarquee>
   }
 
   void _onScrollDelta() {
+    if (!_appActive || !_routeCurrent || _reducedMotion) return;
     final next = widget.scrollOffset?.value ?? 0.0;
     final delta = (next - _lastScrollOffset).abs();
     _lastScrollOffset = next;
     _scrollBoost = (_scrollBoost + delta * 0.14).clamp(0.0, 220.0);
+    if (!_ticker.isActive) {
+      _syncTickerState();
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     widget.scrollOffset?.removeListener(_onScrollDelta);
     _ticker.dispose();
     _offsetNotifier.dispose();
@@ -336,6 +394,11 @@ class _DisplayMarqueeState extends State<DisplayMarquee>
   }
 
   void _onTick(Duration elapsed) {
+    if (!_appActive || !_routeCurrent || _reducedMotion) {
+      _ticker.stop();
+      return;
+    }
+
     final dt = _lastElapsed == Duration.zero
         ? 0.0
         : ((elapsed - _lastElapsed).inMicroseconds / 1e6).clamp(0.0, 0.05);
@@ -354,6 +417,7 @@ class _DisplayMarqueeState extends State<DisplayMarquee>
 
     if (_velocityFactor < 0.004 && _isHovered && _scrollBoost == 0.0) {
       _velocityFactor = 0.0;
+      _ticker.stop();
       return;
     }
 
@@ -369,7 +433,6 @@ class _DisplayMarqueeState extends State<DisplayMarquee>
   @override
   Widget build(BuildContext context) {
     final colors = appColor(context);
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final upper = widget.text.toUpperCase();
     final style = displayStyle(
       context,
@@ -379,68 +442,76 @@ class _DisplayMarqueeState extends State<DisplayMarquee>
       letterSpacing: -0.5,
     );
 
-    return MouseRegion(
-      onEnter: (_) => _isHovered = true,
-      onExit: (_) => _isHovered = false,
-      child: ClipRect(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final painter = TextPainter(
-              text: TextSpan(text: upper, style: style),
-              textDirection: TextDirection.ltr,
-              maxLines: 1,
-            )..layout();
-            _singleWidth = painter.width;
+    return RepaintBoundary(
+      child: MouseRegion(
+        onEnter: (_) => _isHovered = true,
+        onExit: (_) {
+          _isHovered = false;
+          _syncTickerState();
+        },
+        child: ClipRect(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final painter = TextPainter(
+                text: TextSpan(text: upper, style: style),
+                textDirection: TextDirection.ltr,
+                maxLines: 1,
+              )..layout();
+              _singleWidth = painter.width;
 
-            if (reducedMotion) {
+              if (_reducedMotion) {
+                return SizedBox(
+                  height: widget.fontSize * 0.98,
+                  width: constraints.maxWidth,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(upper, maxLines: 1, style: style),
+                  ),
+                );
+              }
+
               return SizedBox(
                 height: widget.fontSize * 0.98,
                 width: constraints.maxWidth,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(upper, maxLines: 1, style: style),
-                ),
-              );
-            }
-
-            return SizedBox(
-              height: widget.fontSize * 0.98,
-              width: constraints.maxWidth,
-              child: ValueListenableBuilder<double>(
-                valueListenable: _offsetNotifier,
-                builder: (context, offset, child) {
-                  return Transform.translate(
-                    offset: Offset(-offset, 0),
-                    child: child,
-                  );
-                },
-                child: OverflowBox(
-                  maxWidth: double.infinity,
-                  alignment: Alignment.topLeft,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(upper, style: style),
-                      Text(upper, style: style),
-                      Text(upper, style: style),
-                      Text(upper, style: style),
-                    ],
+                child: ValueListenableBuilder<double>(
+                  valueListenable: _offsetNotifier,
+                  builder: (context, offset, child) {
+                    return Transform.translate(
+                      offset: Offset(-offset, 0),
+                      child: child,
+                    );
+                  },
+                  child: OverflowBox(
+                    maxWidth: double.infinity,
+                    alignment: Alignment.topLeft,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(upper, style: style),
+                        Text(upper, style: style),
+                        Text(upper, style: style),
+                        Text(upper, style: style),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
   }
 }
 
-/// Diagonal wedge transition from the Warm Bone Experience section back into
-/// Obsidian, subtly tilting its slope as it crosses the viewport.
+/// Dramatic Framer-inspired diagonal/horizon polarity transition cutting from
+/// the inverted Experience section back into the main canvas. Continuously
+/// scrubs its tilt, subtle bezier curve, and vermilion horizon edge as it
+/// crosses the viewport toward `LET'S TALK`.
 class DiagonalPolarityCut extends StatelessWidget {
   final Color topColor;
   final Color bottomColor;
+  final Color? accentEdgeColor;
   final double height;
   final ValueListenable<double>? scrollOffset;
 
@@ -448,49 +519,45 @@ class DiagonalPolarityCut extends StatelessWidget {
     super.key,
     required this.topColor,
     required this.bottomColor,
-    this.height = 56,
+    this.accentEdgeColor,
+    this.height = 160,
     this.scrollOffset,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (scrollOffset == null || MediaQuery.disableAnimationsOf(context)) {
-      return SizedBox(
-        width: double.infinity,
-        height: height,
-        child: CustomPaint(
-          painter: _DiagonalCutPainter(
-            topColor: topColor,
-            bottomColor: bottomColor,
-            slopeRightFraction: 0.0,
-          ),
-        ),
-      );
-    }
+    return ScrollScrub(
+      scrollOffset: scrollOffset,
+      startFraction: 1.05,
+      endFraction: -0.05,
+      curve: Curves.linear,
+      builder: (context, progress, _) {
+        // Dramatic pivot:
+        // progress = 0.0 -> steep left-low / right-high diagonal slash (1.0 -> 0.08)
+        // progress = 0.5 -> balanced subtle concave arc horizon (0.48 -> 0.42)
+        // progress = 1.0 -> swept counter-tilt left-high / right-low (0.06 -> 0.94)
+        final leftFraction = 1.0 - (progress * 0.94);
+        final rightFraction = 0.08 + (progress * 0.86);
+        // Subtle Framer-like curved horizon tension strongest mid-transition
+        final curveDip = (1.0 - ((progress - 0.5).abs() * 2.0)).clamp(0.0, 1.0);
+        final edgeOpacity = (0.28 + curveDip * 0.62).clamp(0.0, 1.0);
 
-    return SizedBox(
-      width: double.infinity,
-      height: height,
-      child: ValueListenableBuilder<double>(
-        valueListenable: scrollOffset!,
-        builder: (context, _, __) {
-          double slopeRight = 0.0;
-          final ro = context.findRenderObject();
-          if (ro is RenderBox && ro.hasSize) {
-            final vh = MediaQuery.sizeOf(context).height;
-            final topY = ro.localToGlobal(Offset.zero).dy;
-            final progress = (1.0 - (topY / vh)).clamp(0.0, 1.0);
-            slopeRight = progress * 0.42;
-          }
-          return CustomPaint(
+        return SizedBox(
+          width: double.infinity,
+          height: height,
+          child: CustomPaint(
             painter: _DiagonalCutPainter(
               topColor: topColor,
               bottomColor: bottomColor,
-              slopeRightFraction: slopeRight,
+              accentEdgeColor:
+                  accentEdgeColor?.withValues(alpha: edgeOpacity),
+              leftFraction: leftFraction,
+              rightFraction: rightFraction,
+              curveDepth: curveDip * 0.28,
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -498,12 +565,18 @@ class DiagonalPolarityCut extends StatelessWidget {
 class _DiagonalCutPainter extends CustomPainter {
   final Color topColor;
   final Color bottomColor;
-  final double slopeRightFraction;
+  final Color? accentEdgeColor;
+  final double leftFraction;
+  final double rightFraction;
+  final double curveDepth;
 
   const _DiagonalCutPainter({
     required this.topColor,
     required this.bottomColor,
-    this.slopeRightFraction = 0.0,
+    this.accentEdgeColor,
+    required this.leftFraction,
+    required this.rightFraction,
+    this.curveDepth = 0.0,
   });
 
   @override
@@ -511,22 +584,41 @@ class _DiagonalCutPainter extends CustomPainter {
     final bottomPaint = Paint()..color = bottomColor;
     canvas.drawRect(Offset.zero & size, bottomPaint);
 
+    final yLeft = size.height * leftFraction;
+    final yRight = size.height * rightFraction;
+    final midY = ((yLeft + yRight) * 0.5) - (size.height * curveDepth);
+
     final topPath = Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height * slopeRightFraction)
-      ..lineTo(0, size.height)
+      ..moveTo(0, -1.5)
+      ..lineTo(size.width, -1.5)
+      ..lineTo(size.width, yRight)
+      ..quadraticBezierTo(size.width * 0.5, midY, 0, yLeft)
       ..close();
 
-    final topPaint = Paint()..color = topColor;
-    canvas.drawPath(topPath, topPaint);
+    canvas.drawPath(topPath, Paint()..color = topColor);
+
+    if (accentEdgeColor != null) {
+      final edgePath = Path()
+        ..moveTo(0, yLeft)
+        ..quadraticBezierTo(size.width * 0.5, midY, size.width, yRight);
+      canvas.drawPath(
+        edgePath,
+        Paint()
+          ..color = accentEdgeColor!
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
+    }
   }
 
   @override
   bool shouldRepaint(covariant _DiagonalCutPainter oldDelegate) {
     return oldDelegate.topColor != topColor ||
         oldDelegate.bottomColor != bottomColor ||
-        oldDelegate.slopeRightFraction != slopeRightFraction;
+        oldDelegate.accentEdgeColor != accentEdgeColor ||
+        oldDelegate.leftFraction != leftFraction ||
+        oldDelegate.rightFraction != rightFraction ||
+        oldDelegate.curveDepth != curveDepth;
   }
 }
 
@@ -614,14 +706,14 @@ class EditorialLightSwitch extends StatefulWidget {
 class _EditorialLightSwitchState extends State<EditorialLightSwitch> {
   bool _isHovered = false;
   bool _isFocused = false;
+  bool _isPressed = false;
 
   @override
   Widget build(BuildContext context) {
     final colors = appColor(context);
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    final dur = reducedMotion
-        ? Duration.zero
-        : const Duration(milliseconds: 300);
+    final dur = resolveMotion(context, const Duration(milliseconds: 300));
+    final pressDur = resolveMotion(context, MotionTokens.press);
 
     return Tooltip(
       message: widget.isDark ? 'Switch to light mode' : 'Switch to dark mode',
@@ -632,6 +724,7 @@ class _EditorialLightSwitchState extends State<EditorialLightSwitch> {
         actions: <Type, Action<Intent>>{
           ActivateIntent: CallbackAction<ActivateIntent>(
             onInvoke: (_) {
+              fireHaptic(context, (h) => h.commit);
               widget.onToggle();
               return null;
             },
@@ -642,9 +735,19 @@ class _EditorialLightSwitchState extends State<EditorialLightSwitch> {
           button: true,
           label: widget.isDark ? 'Switch to light mode' : 'Switch to dark mode',
           child: GestureDetector(
-            onTap: widget.onToggle,
+            onTapDown: (_) => setState(() => _isPressed = true),
+            onTapCancel: () => setState(() => _isPressed = false),
+            onTapUp: (_) => setState(() => _isPressed = false),
+            onTap: () {
+              fireHaptic(context, (h) => h.commit);
+              widget.onToggle();
+            },
             behavior: HitTestBehavior.opaque,
-            child: AnimatedContainer(
+            child: AnimatedScale(
+              scale: (!reducedMotion && _isPressed) ? 0.94 : 1.0,
+              duration: pressDur,
+              curve: MotionTokens.easeOutQuintic,
+              child: AnimatedContainer(
               duration: dur,
               curve: MotionTokens.easeOutQuintic,
               width: 50,
@@ -717,6 +820,7 @@ class _EditorialLightSwitchState extends State<EditorialLightSwitch> {
                 ],
               ),
             ),
+            ),
           ),
         ),
       ),
@@ -736,6 +840,224 @@ class VermilionSquare extends StatelessWidget {
       width: size,
       height: size,
       color: appColor(context).accent,
+    );
+  }
+}
+
+/// Crisp architectural L-shaped corner registration ticks framing media plates.
+/// Tightens subtly and illuminates in vermilion when [isHighlighted] is true.
+class HairlineCornerTicks extends StatelessWidget {
+  final Widget child;
+  final bool isHighlighted;
+  final double tickLength;
+  final double strokeWidth;
+  final double inset;
+
+  const HairlineCornerTicks({
+    super.key,
+    required this.child,
+    this.isHighlighted = false,
+    this.tickLength = 10,
+    this.strokeWidth = 1.0,
+    this.inset = 8,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = appColor(context);
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final dur = reducedMotion ? Duration.zero : MotionTokens.fast;
+
+    return Stack(
+      children: [
+        child,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: TweenAnimationBuilder<double>(
+              duration: dur,
+              curve: MotionTokens.easeOutQuintic,
+              tween: Tween<double>(end: isHighlighted ? 1.0 : 0.0),
+              builder: (context, t, _) {
+                final color = Color.lerp(
+                      colors.bone.withValues(alpha: 0.28),
+                      colors.accent,
+                      t,
+                    ) ??
+                    colors.accent;
+                final currentInset = inset - (t * 3.0);
+                return CustomPaint(
+                  painter: _CornerTicksPainter(
+                    color: color,
+                    tickLength: tickLength + (t * 3.0),
+                    strokeWidth: strokeWidth,
+                    inset: currentInset,
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CornerTicksPainter extends CustomPainter {
+  final Color color;
+  final double tickLength;
+  final double strokeWidth;
+  final double inset;
+
+  const _CornerTicksPainter({
+    required this.color,
+    required this.tickLength,
+    required this.strokeWidth,
+    required this.inset,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth;
+    final l = inset;
+    final t = inset;
+    final r = size.width - inset;
+    final b = size.height - inset;
+    final k = tickLength;
+
+    // Top-left
+    canvas.drawLine(Offset(l, t), Offset(l + k, t), p);
+    canvas.drawLine(Offset(l, t), Offset(l, t + k), p);
+    // Top-right
+    canvas.drawLine(Offset(r, t), Offset(r - k, t), p);
+    canvas.drawLine(Offset(r, t), Offset(r, t + k), p);
+    // Bottom-left
+    canvas.drawLine(Offset(l, b), Offset(l + k, b), p);
+    canvas.drawLine(Offset(l, b), Offset(l, b - k), p);
+    // Bottom-right
+    canvas.drawLine(Offset(r, b), Offset(r - k, b), p);
+    canvas.drawLine(Offset(r, b), Offset(r, b - k), p);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CornerTicksPainter oldDelegate) {
+    return oldDelegate.color != color ||
+        oldDelegate.tickLength != tickLength ||
+        oldDelegate.strokeWidth != strokeWidth ||
+        oldDelegate.inset != inset;
+  }
+}
+
+/// Sharp 0px-radius architectural segmented filter bar with a smoothly sliding
+/// solid-bone active indicator block.
+class EditorialSegmentBar extends StatelessWidget {
+  final List<({String id, String label})> items;
+  final String selectedId;
+  final ValueChanged<String> onSelected;
+
+  const EditorialSegmentBar({
+    super.key,
+    required this.items,
+    required this.selectedId,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = appColor(context);
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final dur = reducedMotion ? Duration.zero : MotionTokens.slotRoll;
+    final selectedIndex =
+        items.indexWhere((element) => element.id == selectedId).clamp(0, items.length - 1);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const minCellWidth = 76.0;
+        const borderTotal = 2.0; // 1px left + 1px right outer border
+        final availableInner = (constraints.maxWidth - borderTotal).clamp(0.0, double.infinity);
+        final totalMinWidth = minCellWidth * items.length;
+        final useScroll = availableInner < totalMinWidth;
+        final cellWidth = useScroll
+            ? minCellWidth
+            : (availableInner / items.length).clamp(minCellWidth, 108.0);
+        final innerWidth = cellWidth * items.length;
+
+        final bar = Container(
+          width: innerWidth + borderTotal,
+          height: 36,
+          decoration: BoxDecoration(
+            border: Border.all(color: colors.border, width: 1),
+          ),
+          child: Stack(
+            children: [
+              // Sliding active ink block
+              AnimatedPositioned(
+                duration: dur,
+                curve: MotionTokens.easeOutQuintic,
+                left: selectedIndex * cellWidth,
+                top: 0,
+                bottom: 0,
+                width: cellWidth,
+                child: ColoredBox(color: colors.bone),
+              ),
+              Row(
+                children: items.asMap().entries.map((entry) {
+                  final i = entry.key;
+                  final item = entry.value;
+                  final isSelected = i == selectedIndex;
+                  final isLast = i == items.length - 1;
+
+                  return SizedBox(
+                    width: cellWidth,
+                    height: double.infinity,
+                    child: InkWell(
+                      onTap: () {
+                        if (item.id != selectedId) {
+                          fireHaptic(context, (h) => h.select);
+                          onSelected(item.id);
+                        }
+                      },
+                      child: Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          border: Border(
+                            right: isLast
+                                ? BorderSide.none
+                                : BorderSide(color: colors.border, width: 1),
+                          ),
+                        ),
+                        child: AnimatedDefaultTextStyle(
+                          duration: dur,
+                          curve: MotionTokens.easeOutQuintic,
+                          style: monoStyle(
+                            context,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w500,
+                            color: isSelected ? colors.boneInk : colors.mutedText,
+                            letterSpacing: 0.6,
+                            height: 1.0,
+                          ),
+                          child: Text(item.label, maxLines: 1),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        );
+
+        if (useScroll) {
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: bar,
+          );
+        }
+        return bar;
+      },
     );
   }
 }

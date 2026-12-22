@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:my_portfolio/models/experience.dart';
 import 'package:my_portfolio/providers/portfolio_provider.dart';
 import 'package:my_portfolio/theme/app_theme.dart';
+import 'package:my_portfolio/theme/haptic_theme.dart';
 import 'package:my_portfolio/theme/widgets/editorial_widgets.dart';
 import 'package:my_portfolio/theme/widgets/motion_primitives.dart';
 import 'package:provider/provider.dart';
 
-/// High-contrast Warm Bone (`#EDEAE3`) surface inversion echoing
-/// gojett.framer.website's Journal section: full-row obsidian polarity flip on
-/// hover, subtle text micro-shift, circular `↗` fill inversion, and staggered
-/// scroll-reveal entrances.
+/// High-contrast surface inversion echoing gojett.framer.website's Journal
+/// section: full-row polarity flip on hover, readable Manrope descriptions,
+/// vermilion active bar, circular `↗` fill inversion, and staggered reveals.
 class ExperienceSection extends StatelessWidget {
   final ValueListenable<double>? scrollOffset;
 
@@ -33,18 +33,20 @@ class ExperienceSection extends StatelessWidget {
           return Padding(
             padding: EdgeInsets.fromLTRB(
               AppBreakpoints.gutter,
-              isCompact ? 56 : 72,
+              isCompact ? 56 : 76,
               AppBreakpoints.gutter,
-              isCompact ? 56 : 80,
+              isCompact ? 56 : 84,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Header row: condensed title left + monospace blurb right
-                ScrollReveal(
-                  scrollOffset: scrollOffset,
-                  child: isCompact
-                      ? Column(
+                // Header row: opposing horizontal scrub between title and blurb
+                isCompact
+                    ? ScrollDepthReveal(
+                        scrollOffset: scrollOffset,
+                        yOffset: 36,
+                        startOpacity: 0.25,
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
@@ -59,63 +61,86 @@ class ExperienceSection extends StatelessWidget {
                             const SizedBox(height: 12),
                             Text(
                               'Shipping production Flutter applications, IoT hardware bridges, and scalable mobile architectures.',
-                              style: monoStyle(
+                              style: bodyStyle(
                                 context,
-                                fontSize: 11.5,
-                                color: colors.boneInk.withValues(alpha: 0.72),
-                                letterSpacing: 0.0,
+                                fontSize: 13.5,
+                                color: colors.boneInk.withValues(alpha: 0.76),
                                 height: 1.55,
                               ),
                             ),
                           ],
-                        )
-                      : Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(
+                        ),
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: ScrollDepthReveal(
+                              scrollOffset: scrollOffset,
+                              xOffset: -44,
+                              yOffset: 16,
+                              startScale: 0.94,
+                              startOpacity: 0.25,
+                              startFraction: 0.98,
+                              endFraction: 0.56,
                               child: Text(
                                 'EXPERIENCE',
                                 style: displayStyle(
                                   context,
-                                  fontSize: 80,
+                                  fontSize: 84,
                                   color: colors.boneInk,
-                                  height: 0.86,
+                                  height: 0.85,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 32),
-                            ConstrainedBox(
+                          ),
+                          const SizedBox(width: 32),
+                          ScrollDepthReveal(
+                            scrollOffset: scrollOffset,
+                            xOffset: 44,
+                            yOffset: 16,
+                            startScale: 0.96,
+                            startOpacity: 0.25,
+                            startFraction: 0.98,
+                            endFraction: 0.56,
+                            child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 380),
                               child: Padding(
                                 padding: const EdgeInsets.only(bottom: 6),
                                 child: Text(
                                   'Shipping production Flutter applications, IoT hardware bridges, and scalable mobile architectures.',
                                   textAlign: TextAlign.right,
-                                  style: monoStyle(
+                                  style: bodyStyle(
                                     context,
-                                    fontSize: 11.5,
+                                    fontSize: 14,
                                     color:
-                                        colors.boneInk.withValues(alpha: 0.72),
-                                    letterSpacing: 0.0,
+                                        colors.boneInk.withValues(alpha: 0.76),
                                     height: 1.55,
                                   ),
                                 ),
                               ),
                             ),
-                          ],
-                        ),
-                ),
+                          ),
+                        ],
+                      ),
                 SizedBox(height: isCompact ? 32 : 44),
 
-                // Top hairline rule above rows
-                Container(height: 1, color: colors.borderOnBone),
+                // Top scrubbed hairline rule above rows
+                ScrollHairlineRule(
+                  scrollOffset: scrollOffset,
+                  color: colors.boneInk.withValues(alpha: 0.35),
+                ),
 
-                // Staggered editorial rows with full-row dark polarity hover
+                // Scrubbed editorial rows with full-row polarity hover
                 ...experiences.asMap().entries.map(
-                      (entry) => ScrollReveal(
+                      (entry) => ScrollDepthReveal(
                         scrollOffset: scrollOffset,
-                        delay: Duration(milliseconds: entry.key * 80),
+                        yOffset: 36 + (entry.key * 8.0),
+                        startScale: 0.98,
+                        startOpacity: 0.28,
+                        startFraction: 0.98,
+                        endFraction: 0.60,
                         child: _ExperienceBoneRow(
                           experience: entry.value,
                           initiallyExpanded: entry.key == 0,
@@ -195,7 +220,7 @@ class _ExperienceBoneRowState extends State<_ExperienceBoneRow> {
         : colors.boneInk.withValues(alpha: 0.68);
     final fgBody = _isHovered
         ? colors.bone.withValues(alpha: 0.88)
-        : colors.boneInk.withValues(alpha: 0.76);
+        : colors.boneInk.withValues(alpha: 0.82);
 
     final periodWidget = Wrap(
       spacing: 8,
@@ -207,9 +232,9 @@ class _ExperienceBoneRowState extends State<_ExperienceBoneRow> {
           curve: MotionTokens.easeOutQuintic,
           style: monoStyle(
             context,
-            fontSize: 11,
+            fontSize: 10.5,
             color: fgMuted,
-            letterSpacing: 0.3,
+            letterSpacing: 0.35,
           ),
           child: Text(widget.experience.period.toUpperCase()),
         ),
@@ -223,7 +248,7 @@ class _ExperienceBoneRowState extends State<_ExperienceBoneRow> {
               'CURRENT',
               style: monoStyle(
                 context,
-                fontSize: 9.5,
+                fontSize: 9,
                 fontWeight: FontWeight.w500,
                 color: colors.bone,
                 letterSpacing: 0.5,
@@ -246,7 +271,7 @@ class _ExperienceBoneRowState extends State<_ExperienceBoneRow> {
             curve: MotionTokens.easeOutQuintic,
             style: displayStyle(
               context,
-              fontSize: widget.isCompact ? 30 : 38,
+              fontSize: widget.isCompact ? 30 : 40,
               color: fgPrimary,
               height: 0.94,
               letterSpacing: -0.2,
@@ -268,11 +293,10 @@ class _ExperienceBoneRowState extends State<_ExperienceBoneRow> {
           firstChild: AnimatedDefaultTextStyle(
             duration: dur,
             curve: MotionTokens.easeOutQuintic,
-            style: monoStyle(
+            style: bodyStyle(
               context,
-              fontSize: 11.5,
+              fontSize: widget.isCompact ? 13.5 : 14.5,
               color: fgBody,
-              letterSpacing: 0.0,
               height: 1.55,
             ),
             child: Text(summaryLine),
@@ -281,29 +305,28 @@ class _ExperienceBoneRowState extends State<_ExperienceBoneRow> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: bulletLines.map((line) {
               return Padding(
-                padding: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.only(bottom: 7),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(top: 7, right: 10),
+                      padding: const EdgeInsets.only(top: 9, right: 12),
                       child: AnimatedContainer(
                         duration: dur,
                         width: 4,
                         height: 4,
-                        color: fgPrimary,
+                        color: _isHovered ? colors.accent : fgPrimary,
                       ),
                     ),
                     Expanded(
                       child: AnimatedDefaultTextStyle(
                         duration: dur,
                         curve: MotionTokens.easeOutQuintic,
-                        style: monoStyle(
+                        style: bodyStyle(
                           context,
-                          fontSize: 11.5,
+                          fontSize: widget.isCompact ? 13.5 : 14.5,
                           color: fgBody,
-                          letterSpacing: 0.0,
-                          height: 1.55,
+                          height: 1.58,
                         ),
                         child: Text(line),
                       ),
@@ -322,7 +345,10 @@ class _ExperienceBoneRowState extends State<_ExperienceBoneRow> {
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: GestureDetector(
-        onTap: () => setState(() => _isExpanded = !_isExpanded),
+        onTap: () {
+          fireHaptic(context, (h) => h.select);
+          setState(() => _isExpanded = !_isExpanded);
+        },
         behavior: HitTestBehavior.opaque,
         child: ClipRect(
           child: Stack(
@@ -358,17 +384,30 @@ class _ExperienceBoneRowState extends State<_ExperienceBoneRow> {
                   ),
                 ),
               ),
+              // Subtle vermilion accent hairline sliding in on left when hovered/expanded
+              Positioned(
+                top: 0,
+                bottom: 0,
+                left: 0,
+                child: AnimatedContainer(
+                  duration: dur,
+                  curve: MotionTokens.easeOutQuintic,
+                  width: _isHovered ? 3 : (_isExpanded ? 2 : 0),
+                  color: colors.accent,
+                ),
+              ),
               AnimatedContainer(
                 duration: dur,
                 curve: MotionTokens.easeOutQuintic,
                 padding: EdgeInsets.symmetric(
-                  horizontal: _isHovered ? 16 : 0,
+                  horizontal: _isHovered ? 18 : (_isExpanded ? 12 : 0),
                   vertical: widget.isCompact ? 22 : 28,
                 ),
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
-                      color: _isHovered ? colors.borderStrong : colors.borderOnBone,
+                      color:
+                          _isHovered ? colors.borderStrong : colors.borderOnBone,
                       width: 1,
                     ),
                   ),

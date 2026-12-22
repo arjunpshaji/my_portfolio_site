@@ -10,8 +10,8 @@ import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// `SELECTED WORK` brutalist cinema slabs separated by 1px hairline grids,
-/// featuring compact ~30%-smaller thumbnails with scroll parallax and tactile
-/// hover choreography.
+/// featuring toned gallery plates with corner registration ticks, readable
+/// Manrope prose, and aligned continuous vertical spine.
 class ProjectsSection extends StatelessWidget {
   final ValueListenable<double>? scrollOffset;
 
@@ -23,6 +23,7 @@ class ProjectsSection extends StatelessWidget {
     final projects = context.select<PortfolioProvider, List<Project>>(
       (p) => p.projects,
     );
+    final countLabel = projects.length.toString().padLeft(2, '0');
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -33,17 +34,69 @@ class ProjectsSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Monumental condensed display header with vertical mask wipe
-              ClippedMaskReveal(
+              // Monumental condensed display header with horizontal + scale scrub
+              ScrollDepthReveal(
                 scrollOffset: scrollOffset,
+                xOffset: -48,
+                yOffset: 24,
+                startScale: 0.92,
+                startOpacity: 0.22,
+                startFraction: 0.98,
+                endFraction: 0.56,
                 child: EdgeToEdgeDisplay(
                   text: 'Selected Work',
                   color: colors.bone,
-                  maxHeight: isCompact ? 88 : 148,
+                  maxHeight: isCompact ? 88 : 152,
                   alignment: Alignment.centerLeft,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.md),
+
+              ScrollHairlineRule(
+                scrollOffset: scrollOffset,
+                color: colors.bone.withValues(alpha: 0.45),
+              ),
+
+              // Editorial contact-sheet header rail
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  border: Border(
+                    left: BorderSide(color: colors.border, width: 1),
+                    right: BorderSide(color: colors.border, width: 1),
+                  ),
+                ),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      '[ ARCHIVE  ·  $countLabel SELECTED PROJECTS ]',
+                      style: monoStyle(
+                        context,
+                        fontSize: 10,
+                        color: colors.bone,
+                        letterSpacing: 0.55,
+                      ),
+                    ),
+                    Text(
+                      'PRODUCTION APPS & OPEN SOURCE',
+                      style: monoStyle(
+                        context,
+                        fontSize: 9.5,
+                        color: colors.mutedText,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
 
               // Tightly-butted hairline-framed cinema slabs
               Container(
@@ -56,12 +109,17 @@ class ProjectsSection extends StatelessWidget {
                     ...projects.asMap().entries.map((entry) {
                       final index = entry.key;
                       final project = entry.value;
-                      return ScrollReveal(
+                      return ScrollDepthReveal(
                         scrollOffset: scrollOffset,
-                        delay: Duration(milliseconds: index * 90),
+                        yOffset: 54,
+                        startScale: 0.96,
+                        startOpacity: 0.28,
+                        startFraction: 0.98,
+                        endFraction: 0.56,
                         child: _BrutalistProjectSlab(
                           project: project,
                           index: index,
+                          total: projects.length,
                           imageOnRight: index.isEven,
                           isCompact: isCompact,
                           scrollOffset: scrollOffset,
@@ -83,6 +141,7 @@ class ProjectsSection extends StatelessWidget {
 class _BrutalistProjectSlab extends StatefulWidget {
   final Project project;
   final int index;
+  final int total;
   final bool imageOnRight;
   final bool isCompact;
   final ValueListenable<double>? scrollOffset;
@@ -90,6 +149,7 @@ class _BrutalistProjectSlab extends StatefulWidget {
   const _BrutalistProjectSlab({
     required this.project,
     required this.index,
+    required this.total,
     required this.imageOnRight,
     required this.isCompact,
     this.scrollOffset,
@@ -108,9 +168,11 @@ class _BrutalistProjectSlabState extends State<_BrutalistProjectSlab> {
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final hoverDur = reducedMotion ? Duration.zero : MotionTokens.invert;
     final indexStr = (widget.index + 1).toString().padLeft(2, '0');
+    final totalStr = widget.total.toString().padLeft(2, '0');
     final projectUrl = widget.project.projectUrl;
     final isPubDev = projectUrl?.toLowerCase().contains('pub.dev') ?? false;
     final categoryTag = isPubDev ? 'OPEN SOURCE PACKAGE' : 'PRODUCTION APP';
+    final plateTag = isPubDev ? 'PUB.DEV' : 'LIVE BUILD';
     final primaryCta = isPubDev ? 'VIEW ON PUB.DEV' : 'LIVE APP';
 
     final techTags = widget.project.techStack
@@ -120,107 +182,121 @@ class _BrutalistProjectSlabState extends State<_BrutalistProjectSlab> {
             .toList() ??
         [];
 
+    final cleanDescription = widget.project.description.replaceAll(r"\'", "'");
+
     final infoPane = Padding(
-      padding: EdgeInsets.all(widget.isCompact ? 20 : 32),
+      padding: EdgeInsets.all(widget.isCompact ? 20 : 36),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AnimatedContainer(
-                    duration: hoverDur,
-                    curve: MotionTokens.easeOutQuintic,
-                    width: _isHovered ? 6 : 0,
-                    height: 6,
-                    margin: EdgeInsets.only(right: _isHovered ? 8 : 0),
-                    color: colors.accent,
-                  ),
-                  Flexible(
-                    child: Text(
-                      '$indexStr  ·  $categoryTag',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: monoStyle(
-                        context,
-                        fontSize: 10.5,
-                        color: _isHovered ? colors.bone : colors.mutedText,
-                        letterSpacing: 0.6,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              AnimatedSlide(
-                offset: _isHovered ? const Offset(0.015, 0) : Offset.zero,
+              AnimatedContainer(
                 duration: hoverDur,
                 curve: MotionTokens.easeOutQuintic,
+                width: _isHovered ? 6 : 0,
+                height: 6,
+                margin: EdgeInsets.only(right: _isHovered ? 8 : 0),
+                color: colors.accent,
+              ),
+              Flexible(
                 child: Text(
-                  widget.project.title.toUpperCase(),
-                  style: displayStyle(
+                  '$indexStr / $totalStr  ·  $categoryTag',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: monoStyle(
                     context,
-                    fontSize: widget.isCompact ? 42 : 52,
-                    color: colors.bone,
-                    height: 0.88,
-                    letterSpacing: -0.4,
+                    fontSize: 10,
+                    color: _isHovered ? colors.bone : colors.mutedText,
+                    letterSpacing: 0.6,
                   ),
                 ),
               ),
-              if (techTags.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(
-                  techTags.join('  ·  '),
-                  style: monoStyle(
-                    context,
-                    fontSize: 10.5,
-                    color: colors.mutedText,
-                    letterSpacing: 0.4,
-                  ),
-                ),
-              ],
             ],
           ),
-          const SizedBox(height: 28),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 460),
-                child: Text(
-                  widget.project.description.replaceAll(r"\'", "'"),
-                  style: monoStyle(
-                    context,
-                    fontSize: 11.5,
-                    color: colors.bone.withValues(alpha: 0.85),
-                    letterSpacing: 0.0,
-                    height: 1.6,
-                  ),
-                ),
+          const SizedBox(height: 16),
+          AnimatedSlide(
+            offset: _isHovered ? const Offset(0.012, 0) : Offset.zero,
+            duration: hoverDur,
+            curve: MotionTokens.easeOutQuintic,
+            child: Text(
+              widget.project.title.toUpperCase(),
+              style: displayStyle(
+                context,
+                fontSize: widget.isCompact ? 42 : 56,
+                color: colors.bone,
+                height: 0.88,
+                letterSpacing: -0.4,
               ),
-              const SizedBox(height: 22),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  if (projectUrl != null && projectUrl.isNotEmpty)
-                    BrutalistButton(
-                      label: primaryCta,
-                      variant: BrutalistButtonVariant.filledBone,
-                      onPressed: () => launchAppUrl(projectUrl),
+            ),
+          ),
+          if (techTags.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: techTags
+                  .map(
+                    (tag) => Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: _isHovered
+                              ? colors.borderStrong
+                              : colors.border,
+                          width: 1,
+                        ),
+                      ),
+                      child: Text(
+                        tag,
+                        style: monoStyle(
+                          context,
+                          fontSize: 9.5,
+                          color: colors.mutedText,
+                          letterSpacing: 0.4,
+                          height: 1.1,
+                        ),
+                      ),
                     ),
-                  BrutalistButton(
-                    label: 'SOURCE',
-                    variant: BrutalistButtonVariant.outlinedDark,
-                    onPressed: () =>
-                        launchAppUrl('https://github.com/arjunpshaji'),
-                  ),
-                ],
+                  )
+                  .toList(),
+            ),
+          ],
+          const SizedBox(height: 22),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: Text(
+              cleanDescription,
+              style: bodyStyle(
+                context,
+                fontSize: widget.isCompact ? 13.5 : 14.5,
+                color: colors.bodyText,
+                height: 1.62,
+              ),
+            ),
+          ),
+          const SizedBox(height: 26),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              if (projectUrl != null && projectUrl.isNotEmpty)
+                BrutalistButton(
+                  label: primaryCta,
+                  variant: BrutalistButtonVariant.filledBone,
+                  onPressed: () => launchAppUrl(projectUrl),
+                ),
+              BrutalistButton(
+                label: 'SOURCE',
+                variant: BrutalistButtonVariant.outlinedDark,
+                onPressed: () =>
+                    launchAppUrl('https://github.com/arjunpshaji'),
               ),
             ],
           ),
@@ -228,40 +304,80 @@ class _BrutalistProjectSlabState extends State<_BrutalistProjectSlab> {
       ),
     );
 
-    // Compact thumbnail (~30% smaller than previous full-bleed slab width)
+    // Toned gallery plate with architectural corner registration ticks and caption bar
     final mediaPane = Container(
-      color: colors.surface,
+      color: colors.mediaMat,
       padding: EdgeInsets.symmetric(
-        horizontal: widget.isCompact ? 20 : 28,
-        vertical: widget.isCompact ? 24 : 32,
+        horizontal: widget.isCompact ? 20 : 32,
+        vertical: widget.isCompact ? 24 : 36,
       ),
       alignment: Alignment.center,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: widget.isCompact ? 260 : 420),
-        child: AspectRatio(
-          aspectRatio: 16 / 10,
-          child: AnimatedContainer(
-            duration: hoverDur,
-            curve: MotionTokens.easeOutQuintic,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(
-                color: _isHovered ? colors.bone : colors.border,
-                width: 1,
+        constraints: BoxConstraints(maxWidth: widget.isCompact ? 280 : 420),
+        child: HairlineCornerTicks(
+          inset: -6,
+          tickLength: 10,
+          isHighlighted: _isHovered,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AspectRatio(
+                aspectRatio: 16 / 10,
+                child: AnimatedContainer(
+                  duration: hoverDur,
+                  curve: MotionTokens.easeOutQuintic,
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    border: Border.all(
+                      color: _isHovered ? colors.bone : colors.border,
+                      width: 1,
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: ScrollParallax(
+                    scrollOffset: widget.scrollOffset,
+                    maxShift: 18.0,
+                    baseScale: 1.07,
+                    child: AnimatedScale(
+                      scale: _isHovered ? 1.045 : 1.0,
+                      duration: reducedMotion
+                          ? Duration.zero
+                          : MotionTokens.cardZoom,
+                      curve: MotionTokens.easeOutQuintic,
+                      child: _buildPreviewImage(),
+                    ),
+                  ),
+                ),
               ),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: ScrollParallax(
-              scrollOffset: widget.scrollOffset,
-              maxShift: 8.0,
-              baseScale: 1.03,
-              child: AnimatedScale(
-                scale: _isHovered ? 1.05 : 1.0,
-                duration: reducedMotion ? Duration.zero : MotionTokens.cardZoom,
-                curve: MotionTokens.easeOutQuintic,
-                child: _buildPreviewImage(),
+              // Subtle contact-sheet figure caption rail
+              Container(
+                padding: const EdgeInsets.only(top: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'FIG. $indexStr',
+                      style: monoStyle(
+                        context,
+                        fontSize: 9,
+                        color: _isHovered ? colors.bone : colors.mutedText,
+                        letterSpacing: 0.55,
+                      ),
+                    ),
+                    Text(
+                      plateTag,
+                      style: monoStyle(
+                        context,
+                        fontSize: 9,
+                        color: _isHovered ? colors.accent : colors.mutedText,
+                        letterSpacing: 0.55,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -405,11 +521,15 @@ class _BrutalistProjectSlabState extends State<_BrutalistProjectSlab> {
 
     final isPubLogo = source.contains('pub_dev');
     final isInvoice = source.contains('invoice_builder');
+    // Match plate tones carefully to avoid glaring white sticker borders on Warm Bone
+    final matBg = isInvoice
+        ? const Color(0xFF0A362F)
+        : (isPubLogo ? Colors.white : colors.surface);
     return Container(
-      color: isInvoice ? const Color(0xFF0A362F) : Colors.white,
+      color: matBg,
       padding: isPubLogo
-          ? const EdgeInsets.all(20)
-          : (isInvoice ? const EdgeInsets.all(8) : EdgeInsets.zero),
+          ? const EdgeInsets.all(24)
+          : (isInvoice ? const EdgeInsets.all(10) : EdgeInsets.zero),
       child: Image.asset(
         source,
         fit: (isPubLogo || isInvoice) ? BoxFit.contain : BoxFit.cover,
@@ -421,14 +541,18 @@ class _BrutalistProjectSlabState extends State<_BrutalistProjectSlab> {
   Widget _localFallbackAsset() {
     final lowerTitle = widget.project.title.toLowerCase();
     if (lowerTitle.contains('invoice') || lowerTitle.contains('pdf')) {
-      return Image.asset(
-        'assets/images/invoice_builder_thumbnail.png',
-        fit: BoxFit.cover,
+      return Container(
+        color: const Color(0xFF0A362F),
+        padding: const EdgeInsets.all(10),
+        child: Image.asset(
+          'assets/images/invoice_builder_thumbnail.png',
+          fit: BoxFit.contain,
+        ),
       );
     }
     return Container(
       color: Colors.white,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       child: Image.asset(
         'assets/images/pub_dev_bg.png',
         fit: BoxFit.contain,
@@ -501,7 +625,7 @@ class _ArchiveLinkBarState extends State<_ArchiveLinkBar> {
                 'REPOSITORIES & PACKAGES',
                 style: monoStyle(
                   context,
-                  fontSize: 10.5,
+                  fontSize: 10,
                   color: _isHovered ? colors.boneInk : colors.mutedText,
                   letterSpacing: 0.6,
                 ),
