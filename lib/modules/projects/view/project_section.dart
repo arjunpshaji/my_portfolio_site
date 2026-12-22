@@ -34,9 +34,15 @@ class ProjectsSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Monumental condensed display header with vertical mask wipe
-              ClippedMaskReveal(
+              // Monumental condensed display header with horizontal + scale scrub
+              ScrollDepthReveal(
                 scrollOffset: scrollOffset,
+                xOffset: -48,
+                yOffset: 24,
+                startScale: 0.92,
+                startOpacity: 0.22,
+                startFraction: 0.98,
+                endFraction: 0.56,
                 child: EdgeToEdgeDisplay(
                   text: 'Selected Work',
                   color: colors.bone,
@@ -45,6 +51,11 @@ class ProjectsSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
+
+              ScrollHairlineRule(
+                scrollOffset: scrollOffset,
+                color: colors.bone.withValues(alpha: 0.45),
+              ),
 
               // Editorial contact-sheet header rail
               Container(
@@ -55,7 +66,6 @@ class ProjectsSection extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: colors.surface,
                   border: Border(
-                    top: BorderSide(color: colors.border, width: 1),
                     left: BorderSide(color: colors.border, width: 1),
                     right: BorderSide(color: colors.border, width: 1),
                   ),
@@ -99,9 +109,13 @@ class ProjectsSection extends StatelessWidget {
                     ...projects.asMap().entries.map((entry) {
                       final index = entry.key;
                       final project = entry.value;
-                      return ScrollReveal(
+                      return ScrollDepthReveal(
                         scrollOffset: scrollOffset,
-                        delay: Duration(milliseconds: index * 85),
+                        yOffset: 54,
+                        startScale: 0.96,
+                        startOpacity: 0.28,
+                        startFraction: 0.98,
+                        endFraction: 0.56,
                         child: _BrutalistProjectSlab(
                           project: project,
                           index: index,
@@ -323,8 +337,8 @@ class _BrutalistProjectSlabState extends State<_BrutalistProjectSlab> {
                   clipBehavior: Clip.antiAlias,
                   child: ScrollParallax(
                     scrollOffset: widget.scrollOffset,
-                    maxShift: 8.0,
-                    baseScale: 1.03,
+                    maxShift: 18.0,
+                    baseScale: 1.07,
                     child: AnimatedScale(
                       scale: _isHovered ? 1.045 : 1.0,
                       duration: reducedMotion

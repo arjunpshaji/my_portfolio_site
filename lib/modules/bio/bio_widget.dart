@@ -61,9 +61,13 @@ class BioWidget extends StatelessWidget {
         final isCompact = constraints.maxWidth < AppBreakpoints.compact;
         final isMedium = constraints.maxWidth < AppBreakpoints.expanded;
 
-        final proseColumn = ScrollReveal(
+        final proseColumn = ScrollDepthReveal(
           scrollOffset: scrollOffset,
-          delay: Duration.zero,
+          yOffset: 42,
+          startScale: 0.98,
+          startOpacity: 0.25,
+          startFraction: 0.98,
+          endFraction: 0.54,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -105,9 +109,13 @@ class BioWidget extends StatelessWidget {
           ),
         );
 
-        final hairlineColumn = ScrollReveal(
+        final hairlineColumn = ScrollDepthReveal(
           scrollOffset: scrollOffset,
-          delay: const Duration(milliseconds: 110),
+          yOffset: 76,
+          startScale: 0.93,
+          startOpacity: 0.25,
+          startFraction: 0.98,
+          endFraction: 0.46,
           child: IsometricHairlineStack(
             height: isCompact ? 260 : 300,
           ),
@@ -141,12 +149,24 @@ class BioWidget extends StatelessWidget {
               SizedBox(height: isCompact ? 32 : 48),
 
               // Full-width 3-column architectural discipline ledger
-              ScrollReveal(
+              ScrollHairlineRule(
                 scrollOffset: scrollOffset,
-                delay: const Duration(milliseconds: 160),
+                color: colors.bone.withValues(alpha: 0.45),
+              ),
+              ScrollDepthReveal(
+                scrollOffset: scrollOffset,
+                yOffset: 48,
+                startScale: 0.97,
+                startOpacity: 0.2,
+                startFraction: 0.98,
+                endFraction: 0.56,
                 child: Container(
                   decoration: BoxDecoration(
-                    border: Border.all(color: colors.border, width: 1),
+                    border: Border(
+                      left: BorderSide(color: colors.border, width: 1),
+                      right: BorderSide(color: colors.border, width: 1),
+                      bottom: BorderSide(color: colors.border, width: 1),
+                    ),
                   ),
                   child: isCompact
                       ? Column(
@@ -187,12 +207,17 @@ class BioWidget extends StatelessWidget {
               // Real Supabase / repository metrics ledger
               if (metrics.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.lg),
-                ScrollReveal(
+                ScrollDepthReveal(
                   scrollOffset: scrollOffset,
-                  delay: const Duration(milliseconds: 220),
+                  yOffset: 52,
+                  startScale: 0.96,
+                  startOpacity: 0.22,
+                  startFraction: 0.98,
+                  endFraction: 0.58,
                   child: _MetricsLedger(
                     metrics: metrics,
                     isCompact: isCompact,
+                    scrollOffset: scrollOffset,
                   ),
                 ),
               ],
@@ -323,10 +348,12 @@ class _DisciplineCellState extends State<_DisciplineCell> {
 class _MetricsLedger extends StatelessWidget {
   final List<Metric> metrics;
   final bool isCompact;
+  final ValueListenable<double>? scrollOffset;
 
   const _MetricsLedger({
     required this.metrics,
     required this.isCompact,
+    this.scrollOffset,
   });
 
   @override
@@ -347,6 +374,7 @@ class _MetricsLedger extends StatelessWidget {
                   rightBorder: true,
                   bottomBorder: !isLastRow,
                   isCompact: true,
+                  scrollOffset: scrollOffset,
                 ),
               ),
               Expanded(
@@ -356,6 +384,7 @@ class _MetricsLedger extends StatelessWidget {
                         rightBorder: false,
                         bottomBorder: !isLastRow,
                         isCompact: true,
+                        scrollOffset: scrollOffset,
                       )
                     : const SizedBox.shrink(),
               ),
@@ -384,6 +413,7 @@ class _MetricsLedger extends StatelessWidget {
               rightBorder: !isLast,
               bottomBorder: false,
               isCompact: false,
+              scrollOffset: scrollOffset,
             ),
           );
         }).toList(),
@@ -397,12 +427,14 @@ class _MetricCell extends StatefulWidget {
   final bool rightBorder;
   final bool bottomBorder;
   final bool isCompact;
+  final ValueListenable<double>? scrollOffset;
 
   const _MetricCell({
     required this.metric,
     required this.rightBorder,
     required this.bottomBorder,
     required this.isCompact,
+    this.scrollOffset,
   });
 
   @override
@@ -451,7 +483,16 @@ class _MetricCellState extends State<_MetricCell> {
                 color: _isHovered ? colors.boneInk : colors.bone,
                 height: 0.9,
               ),
-              child: Text(widget.metric.value),
+              child: ScrollCounterText(
+                value: widget.metric.value,
+                scrollOffset: widget.scrollOffset,
+                style: displayStyle(
+                  context,
+                  fontSize: widget.isCompact ? 42 : 58,
+                  color: _isHovered ? colors.boneInk : colors.bone,
+                  height: 0.9,
+                ),
+              ),
             ),
             const SizedBox(height: 8),
             AnimatedDefaultTextStyle(

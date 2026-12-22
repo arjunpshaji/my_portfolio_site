@@ -51,21 +51,39 @@ class _SkillsSectionState extends State<SkillsSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Monumental kinetic display marquee framed between 1px hairlines
-              Container(
-                padding: EdgeInsets.symmetric(vertical: isCompact ? 14 : 20),
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(color: colors.border, width: 1),
-                    bottom: BorderSide(color: colors.border, width: 1),
+              // Monumental kinetic display marquee framed between scrubbed hairlines
+              ScrollHairlineRule(
+                scrollOffset: widget.scrollOffset,
+                color: colors.bone.withValues(alpha: 0.42),
+              ),
+              ScrollScrub(
+                scrollOffset: widget.scrollOffset,
+                startFraction: 0.98,
+                endFraction: 0.48,
+                curve: MotionTokens.easeOutCubic,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: isCompact ? 14 : 20),
+                  child: DisplayMarquee(
+                    text:
+                        'FLUTTER  /  DART  /  CLEAN ARCHITECTURE  /  RIVERPOD  /  BLOC  /  ',
+                    fontSize: isCompact ? 72 : 128,
+                    scrollOffset: widget.scrollOffset,
                   ),
                 ),
-                child: DisplayMarquee(
-                  text:
-                      'FLUTTER  /  DART  /  CLEAN ARCHITECTURE  /  RIVERPOD  /  BLOC  /  ',
-                  fontSize: isCompact ? 72 : 128,
-                  scrollOffset: widget.scrollOffset,
-                ),
+                builder: (context, p, child) {
+                  return Transform.scale(
+                    scale: 0.94 + (0.06 * p),
+                    child: Opacity(
+                      opacity: (0.3 + 0.7 * p).clamp(0.0, 1.0),
+                      child: child,
+                    ),
+                  );
+                },
+              ),
+              ScrollHairlineRule(
+                scrollOffset: widget.scrollOffset,
+                color: colors.bone.withValues(alpha: 0.42),
+                origin: Alignment.centerRight,
               ),
               SizedBox(height: isCompact ? 40 : 64),
 
@@ -109,33 +127,41 @@ class _SkillsSectionState extends State<SkillsSection> {
                     const SizedBox(height: 18),
 
                     // Numbered contact-sheet hairline matrix
-                    Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: colors.border, width: 1),
-                      ),
-                      child: AnimatedSwitcher(
-                        duration: reducedMotion
-                            ? Duration.zero
-                            : const Duration(milliseconds: 280),
-                        switchInCurve: MotionTokens.easeOutQuintic,
-                        switchOutCurve: Curves.easeInCubic,
-                        transitionBuilder: (child, animation) {
-                          return FadeTransition(
-                            opacity: animation,
-                            child: SlideTransition(
-                              position: Tween<Offset>(
-                                begin: const Offset(0, 0.03),
-                                end: Offset.zero,
-                              ).animate(animation),
-                              child: child,
-                            ),
-                          );
-                        },
-                        child: _ToolkitMatrix(
-                          key: ValueKey('$_selectedCategory-$columns'),
-                          skills: filteredSkills,
-                          columns: columns,
-                          isCompact: isCompact,
+                    ScrollDepthReveal(
+                      scrollOffset: widget.scrollOffset,
+                      yOffset: 44,
+                      startScale: 0.97,
+                      startOpacity: 0.25,
+                      startFraction: 0.98,
+                      endFraction: 0.56,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: colors.border, width: 1),
+                        ),
+                        child: AnimatedSwitcher(
+                          duration: reducedMotion
+                              ? Duration.zero
+                              : const Duration(milliseconds: 280),
+                          switchInCurve: MotionTokens.easeOutQuintic,
+                          switchOutCurve: Curves.easeInCubic,
+                          transitionBuilder: (child, animation) {
+                            return FadeTransition(
+                              opacity: animation,
+                              child: SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: const Offset(0, 0.03),
+                                  end: Offset.zero,
+                                ).animate(animation),
+                                child: child,
+                              ),
+                            );
+                          },
+                          child: _ToolkitMatrix(
+                            key: ValueKey('$_selectedCategory-$columns'),
+                            skills: filteredSkills,
+                            columns: columns,
+                            isCompact: isCompact,
+                          ),
                         ),
                       ),
                     ),

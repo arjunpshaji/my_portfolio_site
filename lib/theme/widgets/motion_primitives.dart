@@ -569,7 +569,7 @@ class ScrollParallax extends StatelessWidget {
     super.key,
     required this.child,
     this.scrollOffset,
-    this.maxShift = 18.0,
+    this.maxShift = 22.0,
     this.baseScale = 1.08,
   });
 
@@ -587,7 +587,7 @@ class ScrollParallax extends StatelessWidget {
         if (ro is RenderBox && ro.hasSize) {
           final vh = MediaQuery.sizeOf(context).height;
           final centerY = ro.localToGlobal(Offset(0, ro.size.height / 2)).dy;
-          normalized = ((centerY - vh / 2) / (vh * 0.75)).clamp(-1.0, 1.0);
+          normalized = ((centerY - vh / 2) / (vh * 0.72)).clamp(-1.0, 1.0);
         }
         return RepaintBoundary(
           child: Transform.translate(
@@ -600,6 +600,313 @@ class ScrollParallax extends StatelessWidget {
         );
       },
       child: child,
+    );
+  }
+}
+
+/// GSAP ScrollTrigger-equivalent continuous scroll scrub widget.
+/// Computes normalized progress `0.0 -> 1.0` as the widget's top edge travels
+/// from [startFraction] of viewport height to [endFraction] of viewport height.
+class ScrollScrub extends StatefulWidget {
+  final ValueListenable<double>? scrollOffset;
+  final double startFraction;
+  final double endFraction;
+  final Curve curve;
+  final Widget? child;
+  final Widget Function(BuildContext context, double progress, Widget? child)
+      builder;
+
+  const ScrollScrub({
+    super.key,
+    required this.scrollOffset,
+    required this.builder,
+    this.startFraction = 0.96,
+    this.endFraction = 0.28,
+    this.curve = Curves.linear,
+    this.child,
+  });
+
+  @override
+  State<ScrollScrub> createState() => _ScrollScrubState();
+}
+
+class _ScrollScrubState extends State<ScrollScrub> {
+  final ValueNotifier<double> _progress = ValueNotifier<double>(0.0);
+  bool _scheduledSync = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.scrollOffset?.addListener(_syncProgress);
+    _schedulePostFrameSync();
+  }
+
+  @override
+  void didUpdateWidget(covariant ScrollScrub oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.scrollOffset != widget.scrollOffset) {
+      oldWidget.scrollOffset?.removeListener(_syncProgress);
+      widget.scrollOffset?.addListener(_syncProgress);
+      _schedulePostFrameSync();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.scrollOffset?.removeListener(_syncProgress);
+    _progress.dispose();
+    super.dispose();
+  }
+
+  void _schedulePostFrameSync() {
+    if (_scheduledSync) return;
+    _scheduledSync = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scheduledSync = false;
+      _syncProgress();
+    });
+  }
+
+  void _syncProgress() {
+    if (!mounted) return;
+    if (widget.scrollOffset == null ||
+        MediaQuery.disableAnimationsOf(context)) {
+      _progress.value = 1.0;
+      return;
+    }
+
+    final ro = context.findRenderObject();
+    if (ro is! RenderBox || !ro.hasSize) return;
+
+    final vh = MediaQuery.sizeOf(context).height;
+    final startY = vh * widget.startFraction;
+    final endY = vh * widget.endFraction;
+    final span = (startY - endY).abs().clamp(1.0, double.infinity);
+    final topY = ro.localToGlobal(Offset.zero).dy;
+    final raw = ((startY - topY) / span).clamp(0.0, 1.0);
+    final curved = widget.curve.transform(raw);
+    if ((_progress.value - curved).abs() > 0.001) {
+      _progress.value = curved;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.scrollOffset == null ||
+        MediaQuery.disableAnimationsOf(context)) {
+      return widget.builder(context, 1.0, widget.child);
+    }
+
+    return RepaintBoundary(
+      child: ValueListenableBuilder<double>(
+        valueListenable: _progress,
+        child: widget.child,
+        builder: (context, value, child) =>
+            widget.builder(context, value, child),
+      ),
+    );
+  }
+}
+
+/// GSAP-style scrubbed depth entrance: continuous vertical glide, subtle scale
+/// bloom, and opacity lift locked directly to scroll progress (never stuck at 0).
+class ScrollDepthReveal extends StatelessWidget {
+  final ValueListenable<double>? scrollOffset;
+  final Widget child;
+  final double yOffset;
+  final double xOffset;
+  final double startScale;
+  final double startOpacity;
+  final double startFraction;
+  final double endFraction;
+
+  const ScrollDepthReveal({
+    super.key,
+    required this.scrollOffset,
+    required this.child,
+    this.yOffset = 44.0,
+    this.xOffset = 0.0,
+    this.startScale = 0.96,
+    this.startOpacity = 0.18,
+    this.startFraction = 0.98,
+    this.endFraction = 0.56,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ScrollScrub(
+      scrollOffset: scrollOffset,
+      startFraction: startFraction,
+      endFraction: endFraction,
+      curve: MotionTokens.easeOutCubic,
+      child: child,
+      builder: (context, p, child) {
+        final dx = xOffset * (1.0 - p);
+        final dy = yOffset * (1.0 - p);
+        final scale = startScale + (1.0 - startScale) * p;
+        final opacity =
+            (startOpacity + (1.0 - startOpacity) * p).clamp(0.0, 1.0);
+        return Opacity(
+          opacity: opacity,
+          child: Transform.translate(
+            offset: Offset(dx, dy),
+            child: Transform.scale(
+              scale: scale,
+              child: child,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Architectural `1px` hairline rule that draws cleanly across the viewport
+/// (`scaleX: 0 -> 1`) as its section scrolls into view.
+class ScrollHairlineRule extends StatelessWidget {
+  final ValueListenable<double>? scrollOffset;
+  final Color color;
+  final double thickness;
+  final Alignment origin;
+
+  const ScrollHairlineRule({
+    super.key,
+    required this.scrollOffset,
+    required this.color,
+    this.thickness = 1.0,
+    this.origin = Alignment.centerLeft,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ScrollScrub(
+      scrollOffset: scrollOffset,
+      startFraction: 0.96,
+      endFraction: 0.52,
+      curve: MotionTokens.easeOutQuintic,
+      builder: (context, p, _) {
+        return SizedBox(
+          width: double.infinity,
+          height: thickness,
+          child: Align(
+            alignment: origin,
+            child: FractionallySizedBox(
+              widthFactor: p.clamp(0.02, 1.0),
+              child: Container(height: thickness, color: color),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Smoothly counts up numeric strings (e.g. `4+`, `100%`, `2`) once visible
+/// while honoring reduced motion by displaying the final value immediately.
+class ScrollCounterText extends StatefulWidget {
+  final String value;
+  final TextStyle style;
+  final ValueListenable<double>? scrollOffset;
+  final Duration duration;
+
+  const ScrollCounterText({
+    super.key,
+    required this.value,
+    required this.style,
+    this.scrollOffset,
+    this.duration = const Duration(milliseconds: 900),
+  });
+
+  @override
+  State<ScrollCounterText> createState() => _ScrollCounterTextState();
+}
+
+class _ScrollCounterTextState extends State<ScrollCounterText>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _anim;
+  bool _started = false;
+  double? _targetNumber;
+  String _suffix = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _parseValue(widget.value);
+    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _anim = CurvedAnimation(
+      parent: _controller,
+      curve: MotionTokens.easeOutQuintic,
+    );
+    widget.scrollOffset?.addListener(_checkStart);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkStart());
+  }
+
+  void _parseValue(String raw) {
+    final match = RegExp(r'^(\d+(?:\.\d+)?)(.*)$').firstMatch(raw.trim());
+    if (match != null) {
+      _targetNumber = double.tryParse(match.group(1)!);
+      _suffix = match.group(2) ?? '';
+    } else {
+      _targetNumber = null;
+      _suffix = '';
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ScrollCounterText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.value != widget.value) {
+      _parseValue(widget.value);
+    }
+    if (oldWidget.scrollOffset != widget.scrollOffset) {
+      oldWidget.scrollOffset?.removeListener(_checkStart);
+      widget.scrollOffset?.addListener(_checkStart);
+      _checkStart();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.scrollOffset?.removeListener(_checkStart);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _checkStart() {
+    if (_started || !mounted) return;
+    if (MediaQuery.disableAnimationsOf(context) || _targetNumber == null) {
+      _started = true;
+      _controller.value = 1.0;
+      widget.scrollOffset?.removeListener(_checkStart);
+      return;
+    }
+    final ro = context.findRenderObject();
+    if (ro is! RenderBox || !ro.hasSize) return;
+    final vh = MediaQuery.sizeOf(context).height;
+    if (ro.localToGlobal(Offset.zero).dy <= vh * 0.94) {
+      _started = true;
+      widget.scrollOffset?.removeListener(_checkStart);
+      _controller.forward();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context) || _targetNumber == null) {
+      return Text(widget.value, style: widget.style);
+    }
+    final target = _targetNumber!;
+    final isWhole = target == target.roundToDouble();
+    return AnimatedBuilder(
+      animation: _anim,
+      builder: (context, _) {
+        final current = target * _anim.value;
+        final formatted = isWhole
+            ? current.round().toString()
+            : current.toStringAsFixed(1);
+        return Text('$formatted$_suffix', style: widget.style);
+      },
     );
   }
 }

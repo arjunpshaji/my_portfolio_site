@@ -40,11 +40,13 @@ class ExperienceSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Header row: condensed title left + editorial Manrope blurb right
-                ScrollReveal(
-                  scrollOffset: scrollOffset,
-                  child: isCompact
-                      ? Column(
+                // Header row: opposing horizontal scrub between title and blurb
+                isCompact
+                    ? ScrollDepthReveal(
+                        scrollOffset: scrollOffset,
+                        yOffset: 36,
+                        startOpacity: 0.25,
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
@@ -67,12 +69,21 @@ class ExperienceSection extends StatelessWidget {
                               ),
                             ),
                           ],
-                        )
-                      : Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(
+                        ),
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: ScrollDepthReveal(
+                              scrollOffset: scrollOffset,
+                              xOffset: -44,
+                              yOffset: 16,
+                              startScale: 0.94,
+                              startOpacity: 0.25,
+                              startFraction: 0.98,
+                              endFraction: 0.56,
                               child: Text(
                                 'EXPERIENCE',
                                 style: displayStyle(
@@ -83,8 +94,17 @@ class ExperienceSection extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 32),
-                            ConstrainedBox(
+                          ),
+                          const SizedBox(width: 32),
+                          ScrollDepthReveal(
+                            scrollOffset: scrollOffset,
+                            xOffset: 44,
+                            yOffset: 16,
+                            startScale: 0.96,
+                            startOpacity: 0.25,
+                            startFraction: 0.98,
+                            endFraction: 0.56,
+                            child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 380),
                               child: Padding(
                                 padding: const EdgeInsets.only(bottom: 6),
@@ -101,19 +121,26 @@ class ExperienceSection extends StatelessWidget {
                                 ),
                               ),
                             ),
-                          ],
-                        ),
-                ),
+                          ),
+                        ],
+                      ),
                 SizedBox(height: isCompact ? 32 : 44),
 
-                // Top hairline rule above rows
-                Container(height: 1, color: colors.borderOnBone),
+                // Top scrubbed hairline rule above rows
+                ScrollHairlineRule(
+                  scrollOffset: scrollOffset,
+                  color: colors.boneInk.withValues(alpha: 0.35),
+                ),
 
-                // Staggered editorial rows with full-row polarity hover
+                // Scrubbed editorial rows with full-row polarity hover
                 ...experiences.asMap().entries.map(
-                      (entry) => ScrollReveal(
+                      (entry) => ScrollDepthReveal(
                         scrollOffset: scrollOffset,
-                        delay: Duration(milliseconds: entry.key * 80),
+                        yOffset: 36 + (entry.key * 8.0),
+                        startScale: 0.98,
+                        startOpacity: 0.28,
+                        startFraction: 0.98,
+                        endFraction: 0.60,
                         child: _ExperienceBoneRow(
                           experience: entry.value,
                           initiallyExpanded: entry.key == 0,

@@ -75,43 +75,88 @@ class ContactSection extends StatelessWidget {
         return Padding(
           padding: EdgeInsets.symmetric(
             horizontal: AppBreakpoints.gutter,
-            vertical: isCompact ? 68 : 120,
+            vertical: isCompact ? 64 : 112,
           ),
-          child: ScrollReveal(
-            scrollOffset: scrollOffset,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              ScrollDepthReveal(
+                scrollOffset: scrollOffset,
+                yOffset: 28,
+                startScale: 0.96,
+                startOpacity: 0.2,
+                startFraction: 0.98,
+                endFraction: 0.62,
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const VermilionSquare(size: 5),
                     const SizedBox(width: 8),
-                    Text(
-                      'AVAILABLE FOR SELECT ROLES & CONSULTING',
-                      style: monoStyle(
-                        context,
-                        fontSize: 10,
-                        color: colors.mutedText,
-                        letterSpacing: 0.6,
+                    Flexible(
+                      child: Text(
+                        'AVAILABLE FOR SELECT ROLES & CONSULTING',
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: monoStyle(
+                          context,
+                          fontSize: 10,
+                          color: colors.mutedText,
+                          letterSpacing: 0.6,
+                        ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
-                ClippedMaskReveal(
-                  scrollOffset: scrollOffset,
-                  child: EdgeToEdgeDisplay(
-                    text: "LET'S TALK",
-                    color: colors.bone,
-                    maxHeight: isCompact ? 96 : 176,
-                    alignment: Alignment.center,
-                  ),
+              ),
+              const SizedBox(height: 20),
+              // Dramatic scrubbed emergence directly underneath the sweeping slope cut
+              ScrollScrub(
+                scrollOffset: scrollOffset,
+                startFraction: 0.98,
+                endFraction: 0.44,
+                curve: MotionTokens.easeOutCubic,
+                child: EdgeToEdgeDisplay(
+                  text: "LET'S TALK",
+                  color: colors.bone,
+                  maxHeight: isCompact ? 96 : 188,
+                  alignment: Alignment.center,
                 ),
-                SizedBox(height: isCompact ? 24 : 36),
-                _EmailStrip(email: email, isCompact: isCompact),
-                const SizedBox(height: 18),
-                Text(
+                builder: (context, p, child) {
+                  final dy = (1.0 - p) * (isCompact ? 48.0 : 88.0);
+                  final scale = 0.80 + (0.20 * p);
+                  final opacity = (0.22 + (0.78 * p)).clamp(0.0, 1.0);
+                  return Opacity(
+                    opacity: opacity,
+                    child: Transform.translate(
+                      offset: Offset(0, dy),
+                      child: Transform.scale(
+                        scale: scale,
+                        child: child,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              SizedBox(height: isCompact ? 24 : 36),
+              ScrollDepthReveal(
+                scrollOffset: scrollOffset,
+                yOffset: 42,
+                startScale: 0.95,
+                startOpacity: 0.2,
+                startFraction: 0.98,
+                endFraction: 0.56,
+                child: _EmailStrip(email: email, isCompact: isCompact),
+              ),
+              const SizedBox(height: 18),
+              ScrollDepthReveal(
+                scrollOffset: scrollOffset,
+                yOffset: 20,
+                startScale: 0.98,
+                startOpacity: 0.2,
+                startFraction: 0.98,
+                endFraction: 0.64,
+                child: Text(
                   '${location.toUpperCase()}  ·  REMOTE WORLDWIDE',
                   textAlign: TextAlign.center,
                   style: monoStyle(
@@ -121,8 +166,8 @@ class ContactSection extends StatelessWidget {
                     letterSpacing: 0.65,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },

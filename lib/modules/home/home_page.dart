@@ -181,12 +181,19 @@ class _HomePageState extends State<HomePage> {
                     child: ExperienceSection(scrollOffset: _scrollOffset),
                   ),
 
-                  // Signature diagonal cut from Warm Bone back to Obsidian
-                  DiagonalPolarityCut(
-                    topColor: colors.bone,
-                    bottomColor: colors.background,
-                    height: 64,
-                    scrollOffset: _scrollOffset,
+                  // Signature sweeping Framer-style slope cut from Experience back into canvas
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isCompact =
+                          constraints.maxWidth < AppBreakpoints.compact;
+                      return DiagonalPolarityCut(
+                        topColor: colors.bone,
+                        bottomColor: colors.background,
+                        accentEdgeColor: colors.accent,
+                        height: isCompact ? 104 : 168,
+                        scrollOffset: _scrollOffset,
+                      );
+                    },
                   ),
 
                   // Monumental centered LET'S TALK CTA

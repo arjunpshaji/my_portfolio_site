@@ -504,11 +504,14 @@ class _DisplayMarqueeState extends State<DisplayMarquee>
   }
 }
 
-/// Diagonal wedge transition from the Warm Bone Experience section back into
-/// Obsidian, subtly tilting its slope as it crosses the viewport.
+/// Dramatic Framer-inspired diagonal/horizon polarity transition cutting from
+/// the inverted Experience section back into the main canvas. Continuously
+/// scrubs its tilt, subtle bezier curve, and vermilion horizon edge as it
+/// crosses the viewport toward `LET'S TALK`.
 class DiagonalPolarityCut extends StatelessWidget {
   final Color topColor;
   final Color bottomColor;
+  final Color? accentEdgeColor;
   final double height;
   final ValueListenable<double>? scrollOffset;
 
@@ -516,51 +519,45 @@ class DiagonalPolarityCut extends StatelessWidget {
     super.key,
     required this.topColor,
     required this.bottomColor,
-    this.height = 56,
+    this.accentEdgeColor,
+    this.height = 160,
     this.scrollOffset,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (scrollOffset == null || MediaQuery.disableAnimationsOf(context)) {
-      return SizedBox(
-        width: double.infinity,
-        height: height,
-        child: CustomPaint(
-          painter: _DiagonalCutPainter(
-            topColor: topColor,
-            bottomColor: bottomColor,
-            slopeRightFraction: 0.0,
-          ),
-        ),
-      );
-    }
+    return ScrollScrub(
+      scrollOffset: scrollOffset,
+      startFraction: 1.05,
+      endFraction: -0.05,
+      curve: Curves.linear,
+      builder: (context, progress, _) {
+        // Dramatic pivot:
+        // progress = 0.0 -> steep left-low / right-high diagonal slash (1.0 -> 0.08)
+        // progress = 0.5 -> balanced subtle concave arc horizon (0.48 -> 0.42)
+        // progress = 1.0 -> swept counter-tilt left-high / right-low (0.06 -> 0.94)
+        final leftFraction = 1.0 - (progress * 0.94);
+        final rightFraction = 0.08 + (progress * 0.86);
+        // Subtle Framer-like curved horizon tension strongest mid-transition
+        final curveDip = (1.0 - ((progress - 0.5).abs() * 2.0)).clamp(0.0, 1.0);
+        final edgeOpacity = (0.28 + curveDip * 0.62).clamp(0.0, 1.0);
 
-    return SizedBox(
-      width: double.infinity,
-      height: height,
-      child: ValueListenableBuilder<double>(
-        valueListenable: scrollOffset!,
-        builder: (context, _, __) {
-          double slopeRight = 0.0;
-          final ro = context.findRenderObject();
-          if (ro is RenderBox && ro.hasSize) {
-            final vh = MediaQuery.sizeOf(context).height;
-            final topY = ro.localToGlobal(Offset.zero).dy;
-            final progress = (1.0 - (topY / vh)).clamp(0.0, 1.0);
-            slopeRight = progress * 0.42;
-          }
-          return RepaintBoundary(
-            child: CustomPaint(
-              painter: _DiagonalCutPainter(
-                topColor: topColor,
-                bottomColor: bottomColor,
-                slopeRightFraction: slopeRight,
-              ),
+        return SizedBox(
+          width: double.infinity,
+          height: height,
+          child: CustomPaint(
+            painter: _DiagonalCutPainter(
+              topColor: topColor,
+              bottomColor: bottomColor,
+              accentEdgeColor:
+                  accentEdgeColor?.withValues(alpha: edgeOpacity),
+              leftFraction: leftFraction,
+              rightFraction: rightFraction,
+              curveDepth: curveDip * 0.28,
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -568,12 +565,18 @@ class DiagonalPolarityCut extends StatelessWidget {
 class _DiagonalCutPainter extends CustomPainter {
   final Color topColor;
   final Color bottomColor;
-  final double slopeRightFraction;
+  final Color? accentEdgeColor;
+  final double leftFraction;
+  final double rightFraction;
+  final double curveDepth;
 
   const _DiagonalCutPainter({
     required this.topColor,
     required this.bottomColor,
-    this.slopeRightFraction = 0.0,
+    this.accentEdgeColor,
+    required this.leftFraction,
+    required this.rightFraction,
+    this.curveDepth = 0.0,
   });
 
   @override
@@ -581,22 +584,41 @@ class _DiagonalCutPainter extends CustomPainter {
     final bottomPaint = Paint()..color = bottomColor;
     canvas.drawRect(Offset.zero & size, bottomPaint);
 
+    final yLeft = size.height * leftFraction;
+    final yRight = size.height * rightFraction;
+    final midY = ((yLeft + yRight) * 0.5) - (size.height * curveDepth);
+
     final topPath = Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height * slopeRightFraction)
-      ..lineTo(0, size.height)
+      ..moveTo(0, -1.5)
+      ..lineTo(size.width, -1.5)
+      ..lineTo(size.width, yRight)
+      ..quadraticBezierTo(size.width * 0.5, midY, 0, yLeft)
       ..close();
 
-    final topPaint = Paint()..color = topColor;
-    canvas.drawPath(topPath, topPaint);
+    canvas.drawPath(topPath, Paint()..color = topColor);
+
+    if (accentEdgeColor != null) {
+      final edgePath = Path()
+        ..moveTo(0, yLeft)
+        ..quadraticBezierTo(size.width * 0.5, midY, size.width, yRight);
+      canvas.drawPath(
+        edgePath,
+        Paint()
+          ..color = accentEdgeColor!
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
+    }
   }
 
   @override
   bool shouldRepaint(covariant _DiagonalCutPainter oldDelegate) {
     return oldDelegate.topColor != topColor ||
         oldDelegate.bottomColor != bottomColor ||
-        oldDelegate.slopeRightFraction != slopeRightFraction;
+        oldDelegate.accentEdgeColor != accentEdgeColor ||
+        oldDelegate.leftFraction != leftFraction ||
+        oldDelegate.rightFraction != rightFraction ||
+        oldDelegate.curveDepth != curveDepth;
   }
 }
 

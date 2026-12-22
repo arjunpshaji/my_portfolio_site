@@ -37,6 +37,14 @@ void main() {
     expect(find.text('[ INTRO ]'), findsOneWidget);
     expect(find.text('[ FIG. 00 · LAYER STACK ]'), findsOneWidget);
     expect(find.text('ASSEMBLED'), findsOneWidget);
+    // Scroll metrics strip into view so ScrollCounterText counts cleanly to 3+
+    final metricsLabel = find.text('YEARS EXPERIENCE');
+    await Scrollable.ensureVisible(
+      tester.element(metricsLabel),
+      alignment: 0.4,
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 1000));
     expect(find.text('3+'), findsOneWidget);
     expect(find.text('SELECTED WORK'), findsOneWidget);
     expect(find.text('PDF INVOICE GENERATOR'), findsOneWidget);
