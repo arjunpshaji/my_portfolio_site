@@ -6,7 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
-/// Shared motion tokens calibrated for tactile, buttery editorial physics.
+/// Shared motion tokens calibrated for slow, weighted, buttery editorial physics
+/// echoing gojett.framer.website / Lenis smooth scroll.
 abstract final class MotionTokens {
   static const Duration press = Duration(milliseconds: 90);
   static const Duration fast = Duration(milliseconds: 200);
@@ -14,18 +15,30 @@ abstract final class MotionTokens {
   static const Duration invert = Duration(milliseconds: 280);
   static const Duration rowReveal = Duration(milliseconds: 320);
   static const Duration themeFlip = Duration(milliseconds: 420);
-  static const Duration cardZoom = Duration(milliseconds: 600);
-  static const Duration enterReveal = Duration(milliseconds: 560);
+  static const Duration cardZoom = Duration(milliseconds: 680);
+  static const Duration enterReveal = Duration(milliseconds: 620);
+  static const Duration navGlide = Duration(milliseconds: 1200);
 
   /// Crisp editorial deceleration (approximates cubic-bezier(0.22, 1, 0.36, 1)).
   static const Curve easeOutQuintic = Cubic(0.22, 1.0, 0.36, 1.0);
+
+  /// Long velvety Lenis / GSAP `power4.out` settle curve for anchor glides.
+  static const Curve easeOutExpo = Cubic(0.16, 1.0, 0.3, 1.0);
   static const Curve easeOutCubic = Curves.easeOutCubic;
 
-  /// Lenis-feel exponential wheel damping factor (silky deceleration curve).
-  static const double wheelDamping = 7.8;
+  /// Lenis-feel exponential damping (lower = slower, heavier, silkier tail).
+  static const double wheelDamping = 4.2;
+  static const double trackpadDamping = 5.4;
+
+  /// Calmed travel multipliers so fast flicks glide like slow cinema film.
+  static const double wheelMultiplier = 0.85;
+  static const double trackpadMultiplier = 0.72;
 
   /// Clamped per-event wheel delta so stepped mice never cause harsh jumps.
-  static const double maxWheelStep = 260.0;
+  static const double maxWheelStep = 210.0;
+
+  /// Cap how far ahead of the viewport target offset can accumulate.
+  static const double maxLeadViewportRatio = 1.35;
 
   /// Measured editorial marquee speed in logical pixels per second.
   static const double marqueeSpeedPxPerSec = 39.0;
@@ -37,10 +50,10 @@ Duration resolveMotion(BuildContext context, Duration role) {
   return MediaQuery.disableAnimationsOf(context) ? Duration.zero : role;
 }
 
-/// Lenis-inspired mouse-wheel momentum wrapper for desktop/web scrolling.
-/// Leaves touch, trackpad drag, and scrollbar interactions 100% native,
-/// clamps wheel spikes for buttery inertia, and stops cleanly when the app
-/// is backgrounded or reduced motion is enabled.
+/// Lenis-inspired slow, weighted smooth-scroll wrapper for both mouse wheels
+/// and MacBook trackpads. Leaves touch drag and scrollbar dragging native and
+/// instant, clamps velocity spikes, stops cleanly when settled/backgrounded,
+/// and yields immediately when interrupted by a pointer down or anchor glide.
 class SmoothWheelScroll extends StatefulWidget {
   final ScrollController controller;
   final Widget child;
@@ -52,15 +65,16 @@ class SmoothWheelScroll extends StatefulWidget {
   });
 
   @override
-  State<SmoothWheelScroll> createState() => _SmoothWheelScrollState();
+  State<SmoothWheelScroll> createState() => SmoothWheelScrollState();
 }
 
-class _SmoothWheelScrollState extends State<SmoothWheelScroll>
+class SmoothWheelScrollState extends State<SmoothWheelScroll>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   Ticker? _ticker;
   Duration _lastElapsed = Duration.zero;
   double _targetOffset = 0.0;
   double _currentOffset = 0.0;
+  double _activeDamping = MotionTokens.wheelDamping;
   bool _isAnimating = false;
   bool _appActive = true;
 
@@ -75,7 +89,7 @@ class _SmoothWheelScrollState extends State<SmoothWheelScroll>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appActive = state == AppLifecycleState.resumed;
     if (!_appActive) {
-      _stopAnimation();
+      stop();
     }
   }
 
@@ -86,6 +100,13 @@ class _SmoothWheelScrollState extends State<SmoothWheelScroll>
     super.dispose();
   }
 
+  /// Immediately yields control (e.g., before programmatic `animateTo`).
+  void stop() {
+    if (!_isAnimating) return;
+    _isAnimating = false;
+    _ticker?.stop();
+  }
+
   void _startAnimation() {
     if (_isAnimating || !_appActive) return;
     _isAnimating = true;
@@ -93,34 +114,29 @@ class _SmoothWheelScrollState extends State<SmoothWheelScroll>
     _ticker?.start();
   }
 
-  void _stopAnimation() {
-    if (!_isAnimating) return;
-    _isAnimating = false;
-    _ticker?.stop();
-  }
-
   void _onTick(Duration elapsed) {
     final controller = widget.controller;
     if (!controller.hasClients || !_appActive) {
-      _stopAnimation();
+      stop();
       return;
     }
 
+    // Clamp dt tightly to ~30fps worst-case so frame drops never cause leaps
     final dt = _lastElapsed == Duration.zero
         ? 1 / 60
-        : ((elapsed - _lastElapsed).inMicroseconds / 1e6).clamp(0.001, 0.04);
+        : ((elapsed - _lastElapsed).inMicroseconds / 1e6).clamp(0.001, 0.033);
     _lastElapsed = elapsed;
 
     final maxExtent = controller.position.maxScrollExtent;
     _targetOffset = _targetOffset.clamp(0.0, maxExtent);
 
-    final alpha = 1.0 - math.exp(-MotionTokens.wheelDamping * dt);
+    final alpha = 1.0 - math.exp(-_activeDamping * dt);
     _currentOffset = _currentOffset + (_targetOffset - _currentOffset) * alpha;
 
-    if ((_targetOffset - _currentOffset).abs() < 0.25) {
+    if ((_targetOffset - _currentOffset).abs() < 0.15) {
       _currentOffset = _targetOffset;
       controller.jumpTo(_currentOffset.clamp(0.0, maxExtent));
-      _stopAnimation();
+      stop();
       return;
     }
 
@@ -137,29 +153,55 @@ class _SmoothWheelScrollState extends State<SmoothWheelScroll>
     final rawDy = event.scrollDelta.dy;
     if (rawDy == 0) return;
 
-    // Preserve native macOS/iOS trackpad momentum untouched
-    if (event.kind == PointerDeviceKind.trackpad) return;
+    // Claim the PointerScrollEvent exclusively so SingleChildScrollView does
+    // not also jump natively on the same frame (true Lenis single-owner glide).
+    GestureBinding.instance.pointerSignalResolver.register(event, (resolved) {
+      if (resolved is! PointerScrollEvent || !mounted) return;
+      final activeController = widget.controller;
+      if (!activeController.hasClients) return;
 
-    final clampedDy =
-        rawDy.clamp(-MotionTokens.maxWheelStep, MotionTokens.maxWheelStep);
+      final isTrackpad = resolved.kind == PointerDeviceKind.trackpad;
+      final multiplier = isTrackpad
+          ? MotionTokens.trackpadMultiplier
+          : MotionTokens.wheelMultiplier;
+      _activeDamping = isTrackpad
+          ? MotionTokens.trackpadDamping
+          : MotionTokens.wheelDamping;
 
-    final maxExtent = controller.position.maxScrollExtent;
-    if (!_isAnimating) {
-      _currentOffset = controller.offset;
-      _targetOffset = controller.offset;
-    }
+      final clampedDy = resolved.scrollDelta.dy
+          .clamp(-MotionTokens.maxWheelStep, MotionTokens.maxWheelStep);
 
-    _targetOffset = (_targetOffset + clampedDy * 1.18).clamp(0.0, maxExtent);
-    _startAnimation();
+      final maxExtent = activeController.position.maxScrollExtent;
+      final vh = MediaQuery.sizeOf(context).height;
+      final maxLead = vh * MotionTokens.maxLeadViewportRatio;
+
+      if (!_isAnimating) {
+        _currentOffset = activeController.offset;
+        _targetOffset = activeController.offset;
+      }
+
+      final proposed = _targetOffset + (clampedDy * multiplier);
+      _targetOffset = proposed
+          .clamp(_currentOffset - maxLead, _currentOffset + maxLead)
+          .clamp(0.0, maxExtent);
+
+      _startAnimation();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    // Wrap the *content inside* SingleChildScrollView so this Listener sits
+    // deeper in the hit-test tree and registers with pointerSignalResolver
+    // BEFORE ScrollableState — guaranteeing exclusive Lenis-smooth control
+    // over mouse wheel and trackpad scroll signals while keeping touch drag,
+    // scrollbar dragging, and keyboard navigation 100% native.
     return Listener(
+      behavior: HitTestBehavior.translucent,
       onPointerSignal: _handlePointerSignal,
       onPointerDown: (_) {
-        // Immediately yield control to drag/scrollbar interaction (interruptible)
-        _stopAnimation();
+        // Immediately yield control to touch drag or scrollbar interaction
+        stop();
       },
       child: widget.child,
     );

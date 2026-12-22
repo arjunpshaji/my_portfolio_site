@@ -1,8 +1,10 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_portfolio/main.dart';
 import 'package:my_portfolio/providers/portfolio_provider.dart';
 import 'package:my_portfolio/theme/app_theme.dart';
+import 'package:my_portfolio/theme/widgets/motion_primitives.dart';
 import 'package:provider/provider.dart';
 
 Widget _buildTestApp({ThemeController? themeController}) {
@@ -150,5 +152,56 @@ void main() {
     expect(find.text('ARJUN P SHAJI'), findsWidgets);
     expect(find.text('TOP ↑'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('SmoothWheelScroll glides slowly instead of jumping instantly', (
+    WidgetTester tester,
+  ) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            controller: controller,
+            physics: const ClampingScrollPhysics(),
+            child: SmoothWheelScroll(
+              controller: controller,
+              child: const SizedBox(width: 400, height: 3000),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(controller.offset, 0.0);
+
+    // Send a 200px mouse wheel signal at center of screen
+    await tester.sendEventToBinding(
+      const PointerScrollEvent(
+        position: Offset(200, 300),
+        scrollDelta: Offset(0, 200),
+      ),
+    );
+    // Right after 1 frame (16ms), offset must NOT have jumped straight to 200px
+    await tester.pump(const Duration(milliseconds: 16));
+    final earlyOffset = controller.offset;
+    expect(earlyOffset, greaterThan(0.0));
+    expect(earlyOffset, lessThan(40.0));
+
+    // Mid-glide (250ms): noticeably progressed, still gliding smoothly
+    for (var i = 0; i < 15; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    final midOffset = controller.offset;
+    expect(midOffset, greaterThan(earlyOffset + 30.0));
+    expect(midOffset, lessThan(165.0));
+
+    // After ~1.4s total: settled near damped target (200 * 0.85 = 170px)
+    for (var i = 0; i < 75; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(controller.offset, closeTo(170.0, 2.0));
   });
 }

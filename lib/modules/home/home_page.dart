@@ -22,6 +22,8 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final ScrollController _scrollController = ScrollController();
+  final GlobalKey<SmoothWheelScrollState> _smoothScrollKey =
+      GlobalKey<SmoothWheelScrollState>();
   final ValueNotifier<double> _scrollOffset = ValueNotifier<double>(0.0);
   final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0.0);
 
@@ -42,13 +44,22 @@ class _HomePageState extends State<HomePage> {
     if (_scrollController.hasClients) {
       final offset = _scrollController.offset;
       final maxExtent = _scrollController.position.maxScrollExtent;
-      _scrollOffset.value = offset;
-      _scrollProgress.value =
+      if ((_scrollOffset.value - offset).abs() >= 0.1) {
+        _scrollOffset.value = offset;
+      }
+      final nextProgress =
           maxExtent > 0 ? (offset / maxExtent).clamp(0.0, 1.0) : 0.0;
+      if ((_scrollProgress.value - nextProgress).abs() >= 0.0005) {
+        _scrollProgress.value = nextProgress;
+      }
     }
   }
 
   void _scrollToSection(int index) {
+    // Cancel active wheel momentum so anchor glides never fight the ticker
+    _smoothScrollKey.currentState?.stop();
+    final glideDuration = resolveMotion(context, MotionTokens.navGlide);
+
     final targetKey = switch (index) {
       0 => _heroKey,
       1 => _aboutKey,
@@ -60,11 +71,15 @@ class _HomePageState extends State<HomePage> {
     };
 
     if (index == 0 && _scrollController.hasClients) {
-      _scrollController.animateTo(
-        0,
-        duration: const Duration(milliseconds: 620),
-        curve: MotionTokens.easeOutQuintic,
-      );
+      if (glideDuration == Duration.zero) {
+        _scrollController.jumpTo(0);
+      } else {
+        _scrollController.animateTo(
+          0,
+          duration: glideDuration,
+          curve: MotionTokens.easeOutExpo,
+        );
+      }
       return;
     }
 
@@ -77,17 +92,21 @@ class _HomePageState extends State<HomePage> {
                 renderObject.localToGlobal(Offset.zero).dy -
                 navHeight)
             .clamp(0.0, _scrollController.position.maxScrollExtent);
-        _scrollController.animateTo(
-          desiredOffset,
-          duration: const Duration(milliseconds: 680),
-          curve: MotionTokens.easeOutQuintic,
-        );
+        if (glideDuration == Duration.zero) {
+          _scrollController.jumpTo(desiredOffset);
+        } else {
+          _scrollController.animateTo(
+            desiredOffset,
+            duration: glideDuration,
+            curve: MotionTokens.easeOutExpo,
+          );
+        }
         return;
       }
       Scrollable.ensureVisible(
         targetContext,
-        duration: const Duration(milliseconds: 680),
-        curve: MotionTokens.easeOutQuintic,
+        duration: glideDuration,
+        curve: MotionTokens.easeOutExpo,
         alignment: 0.08,
       );
     }
@@ -139,12 +158,15 @@ class _HomePageState extends State<HomePage> {
       backgroundColor: colors.background,
       body: Stack(
         children: [
-          // Smooth wheel-inertia scrollable page overlaid beneath fixed navbar
-          SmoothWheelScroll(
+          // Smooth weighted Lenis-feel scrollable page beneath fixed navbar.
+          // SmoothWheelScroll sits *inside* SingleChildScrollView so it wins
+          // pointerSignalResolver ahead of ScrollableState for true slow glide.
+          SingleChildScrollView(
             controller: _scrollController,
-            child: SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            child: SmoothWheelScroll(
+              key: _smoothScrollKey,
               controller: _scrollController,
-              physics: const BouncingScrollPhysics(),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
