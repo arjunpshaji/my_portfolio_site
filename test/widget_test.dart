@@ -107,4 +107,20 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Footer and sections render cleanly at 768px tablet breakpoint', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(768, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(_buildTestApp());
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('ARJUN P SHAJI'), findsWidgets);
+    expect(find.text('TOP ↑'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

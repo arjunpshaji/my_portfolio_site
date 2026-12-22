@@ -242,17 +242,36 @@ class _EmailStripState extends State<_EmailStrip> {
                 ),
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 200),
-                  child: Text(
-                    _isCopied ? '■ COPIED' : 'COPY',
-                    key: ValueKey(_isCopied),
-                    style: monoStyle(
-                      context,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: _isCopied ? colors.accent : colors.bone,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
+                  child: _isCopied
+                      ? Row(
+                          key: const ValueKey(true),
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const VermilionSquare(size: 5),
+                            const SizedBox(width: 6),
+                            Text(
+                              'COPIED',
+                              style: monoStyle(
+                                context,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                                color: colors.accent,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                          ],
+                        )
+                      : Text(
+                          'COPY',
+                          key: const ValueKey(false),
+                          style: monoStyle(
+                            context,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: colors.bone,
+                            letterSpacing: 0.6,
+                          ),
+                        ),
                 ),
               ),
             ),

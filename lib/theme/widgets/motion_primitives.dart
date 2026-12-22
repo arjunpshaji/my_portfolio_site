@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -278,6 +279,7 @@ class _ScrollRevealState extends State<ScrollReveal>
   late final Animation<Offset> _slide;
   bool _hasRevealed = false;
   bool _disposed = false;
+  Timer? _delayTimer;
 
   @override
   void initState() {
@@ -312,6 +314,7 @@ class _ScrollRevealState extends State<ScrollReveal>
   @override
   void dispose() {
     _disposed = true;
+    _delayTimer?.cancel();
     widget.scrollOffset?.removeListener(_checkVisibility);
     _controller.dispose();
     super.dispose();
@@ -340,7 +343,7 @@ class _ScrollRevealState extends State<ScrollReveal>
       if (widget.delay == Duration.zero) {
         _controller.forward();
       } else {
-        Future.delayed(widget.delay, () {
+        _delayTimer = Timer(widget.delay, () {
           if (!_disposed && mounted) {
             _controller.forward();
           }
@@ -458,6 +461,7 @@ class _ClippedMaskRevealState extends State<ClippedMaskReveal>
   late final Animation<Offset> _slide;
   bool _revealed = false;
   bool _disposed = false;
+  Timer? _delayTimer;
 
   @override
   void initState() {
@@ -485,6 +489,7 @@ class _ClippedMaskRevealState extends State<ClippedMaskReveal>
   @override
   void dispose() {
     _disposed = true;
+    _delayTimer?.cancel();
     widget.scrollOffset?.removeListener(_check);
     _controller.dispose();
     super.dispose();
@@ -507,7 +512,7 @@ class _ClippedMaskRevealState extends State<ClippedMaskReveal>
       if (widget.delay == Duration.zero) {
         _controller.forward();
       } else {
-        Future.delayed(widget.delay, () {
+        _delayTimer = Timer(widget.delay, () {
           if (!_disposed && mounted) _controller.forward();
         });
       }
