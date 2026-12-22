@@ -6,12 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
-/// Shared motion tokens calibrated to gojett.framer.website's tactile physics.
+/// Shared motion tokens calibrated for tactile, buttery editorial physics.
 abstract final class MotionTokens {
-  static const Duration fast = Duration(milliseconds: 220);
+  static const Duration press = Duration(milliseconds: 90);
+  static const Duration fast = Duration(milliseconds: 200);
   static const Duration slotRoll = Duration(milliseconds: 260);
   static const Duration invert = Duration(milliseconds: 280);
   static const Duration rowReveal = Duration(milliseconds: 320);
+  static const Duration themeFlip = Duration(milliseconds: 420);
   static const Duration cardZoom = Duration(milliseconds: 600);
   static const Duration enterReveal = Duration(milliseconds: 560);
 
@@ -19,15 +21,26 @@ abstract final class MotionTokens {
   static const Curve easeOutQuintic = Cubic(0.22, 1.0, 0.36, 1.0);
   static const Curve easeOutCubic = Curves.easeOutCubic;
 
-  /// Lenis-feel exponential wheel damping factor (higher = snappier stop).
-  static const double wheelDamping = 9.0;
+  /// Lenis-feel exponential wheel damping factor (silky deceleration curve).
+  static const double wheelDamping = 7.8;
 
-  /// Measured gojett marquee speed in logical pixels per second.
+  /// Clamped per-event wheel delta so stepped mice never cause harsh jumps.
+  static const double maxWheelStep = 260.0;
+
+  /// Measured editorial marquee speed in logical pixels per second.
   static const double marqueeSpeedPxPerSec = 39.0;
 }
 
+/// Central reduced-motion resolver: collapses any duration role to
+/// [Duration.zero] when the platform requests reduced animations.
+Duration resolveMotion(BuildContext context, Duration role) {
+  return MediaQuery.disableAnimationsOf(context) ? Duration.zero : role;
+}
+
 /// Lenis-inspired mouse-wheel momentum wrapper for desktop/web scrolling.
-/// Leaves touch, trackpad drag, and scrollbar interactions 100% native.
+/// Leaves touch, trackpad drag, and scrollbar interactions 100% native,
+/// clamps wheel spikes for buttery inertia, and stops cleanly when the app
+/// is backgrounded or reduced motion is enabled.
 class SmoothWheelScroll extends StatefulWidget {
   final ScrollController controller;
   final Widget child;
@@ -43,27 +56,38 @@ class SmoothWheelScroll extends StatefulWidget {
 }
 
 class _SmoothWheelScrollState extends State<SmoothWheelScroll>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   Ticker? _ticker;
   Duration _lastElapsed = Duration.zero;
   double _targetOffset = 0.0;
   double _currentOffset = 0.0;
   bool _isAnimating = false;
+  bool _appActive = true;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _ticker = createTicker(_onTick);
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appActive = state == AppLifecycleState.resumed;
+    if (!_appActive) {
+      _stopAnimation();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker?.dispose();
     super.dispose();
   }
 
   void _startAnimation() {
-    if (_isAnimating) return;
+    if (_isAnimating || !_appActive) return;
     _isAnimating = true;
     _lastElapsed = Duration.zero;
     _ticker?.start();
@@ -77,14 +101,14 @@ class _SmoothWheelScrollState extends State<SmoothWheelScroll>
 
   void _onTick(Duration elapsed) {
     final controller = widget.controller;
-    if (!controller.hasClients) {
+    if (!controller.hasClients || !_appActive) {
       _stopAnimation();
       return;
     }
 
     final dt = _lastElapsed == Duration.zero
         ? 1 / 60
-        : ((elapsed - _lastElapsed).inMicroseconds / 1e6).clamp(0.001, 0.05);
+        : ((elapsed - _lastElapsed).inMicroseconds / 1e6).clamp(0.001, 0.04);
     _lastElapsed = elapsed;
 
     final maxExtent = controller.position.maxScrollExtent;
@@ -93,7 +117,7 @@ class _SmoothWheelScrollState extends State<SmoothWheelScroll>
     final alpha = 1.0 - math.exp(-MotionTokens.wheelDamping * dt);
     _currentOffset = _currentOffset + (_targetOffset - _currentOffset) * alpha;
 
-    if ((_targetOffset - _currentOffset).abs() < 0.35) {
+    if ((_targetOffset - _currentOffset).abs() < 0.25) {
       _currentOffset = _targetOffset;
       controller.jumpTo(_currentOffset.clamp(0.0, maxExtent));
       _stopAnimation();
@@ -105,16 +129,19 @@ class _SmoothWheelScrollState extends State<SmoothWheelScroll>
 
   void _handlePointerSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
-    if (MediaQuery.disableAnimationsOf(context)) return;
+    if (!_appActive || MediaQuery.disableAnimationsOf(context)) return;
 
     final controller = widget.controller;
     if (!controller.hasClients) return;
 
-    final dy = event.scrollDelta.dy;
-    if (dy == 0) return;
+    final rawDy = event.scrollDelta.dy;
+    if (rawDy == 0) return;
 
-    // Ignore tiny trackpad deltas so native macOS/iOS inertia stays crisp
+    // Preserve native macOS/iOS trackpad momentum untouched
     if (event.kind == PointerDeviceKind.trackpad) return;
+
+    final clampedDy =
+        rawDy.clamp(-MotionTokens.maxWheelStep, MotionTokens.maxWheelStep);
 
     final maxExtent = controller.position.maxScrollExtent;
     if (!_isAnimating) {
@@ -122,7 +149,7 @@ class _SmoothWheelScrollState extends State<SmoothWheelScroll>
       _targetOffset = controller.offset;
     }
 
-    _targetOffset = (_targetOffset + dy * 1.15).clamp(0.0, maxExtent);
+    _targetOffset = (_targetOffset + clampedDy * 1.18).clamp(0.0, maxExtent);
     _startAnimation();
   }
 
@@ -131,7 +158,7 @@ class _SmoothWheelScrollState extends State<SmoothWheelScroll>
     return Listener(
       onPointerSignal: _handlePointerSignal,
       onPointerDown: (_) {
-        // Immediately yield control to drag/scrollbar interaction
+        // Immediately yield control to drag/scrollbar interaction (interruptible)
         _stopAnimation();
       },
       child: widget.child,
@@ -562,11 +589,13 @@ class ScrollParallax extends StatelessWidget {
           final centerY = ro.localToGlobal(Offset(0, ro.size.height / 2)).dy;
           normalized = ((centerY - vh / 2) / (vh * 0.75)).clamp(-1.0, 1.0);
         }
-        return Transform.translate(
-          offset: Offset(0, -normalized * maxShift),
-          child: Transform.scale(
-            scale: baseScale,
-            child: child,
+        return RepaintBoundary(
+          child: Transform.translate(
+            offset: Offset(0, -normalized * maxShift),
+            child: Transform.scale(
+              scale: baseScale,
+              child: child,
+            ),
           ),
         );
       },

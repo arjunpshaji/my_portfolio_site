@@ -35,21 +35,41 @@ void main() {
 
     expect(find.text('ARJUN P SHAJI'), findsWidgets);
     expect(find.text('[ INTRO ]'), findsOneWidget);
+    expect(find.text('[ FIG. 00 · LAYER STACK ]'), findsOneWidget);
+    expect(find.text('ASSEMBLED'), findsOneWidget);
+    expect(find.text('3+'), findsOneWidget);
     expect(find.text('SELECTED WORK'), findsOneWidget);
     expect(find.text('PDF INVOICE GENERATOR'), findsOneWidget);
-    expect(find.text('SIMPLYDATE'), findsOneWidget);
+    // Appears in both Selected Work slab and navbar LATEST cell on desktop
+    expect(find.text('SIMPLYDATE'), findsWidgets);
     // Ensure project slab contents actually have positive rendered height
     expect(
       tester.getSize(find.text('PDF INVOICE GENERATOR')).height,
       greaterThan(10),
     );
     expect(
-      tester.getSize(find.text('SIMPLYDATE')).height,
+      tester.getSize(find.text('SIMPLYDATE').first).height,
       greaterThan(10),
     );
     expect(find.text('EXPERIENCE'), findsWidgets);
     expect(find.text("LET'S TALK"), findsOneWidget);
     expect(find.text('IMARJUNPSHAJI@GMAIL.COM'), findsOneWidget);
+
+    // Toggle isometric hairline blueprint lock state
+    final stackFinder = find.text('ASSEMBLED');
+    await Scrollable.ensureVisible(
+      tester.element(stackFinder),
+      alignment: 0.3,
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    final canvasFinder = find.descendant(
+      of: find.byKey(const ValueKey('isometric_stack_canvas')),
+      matching: find.byType(GestureDetector),
+    );
+    await tester.tap(canvasFinder.first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(find.text('EXPLODED'), findsOneWidget);
 
     // Toggle dark -> light mode via navbar light switch
     expect(themeController.isDark, isTrue);
@@ -75,7 +95,7 @@ void main() {
     await tester.tap(stateTab);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 450));
-    expect(find.text('RIVERPOD'), findsOneWidget);
+    expect(find.text('RIVERPOD'), findsWidgets);
     expect(find.text('BLOC'), findsOneWidget);
     expect(find.text('BOOTSTRAP'), findsNothing);
 
