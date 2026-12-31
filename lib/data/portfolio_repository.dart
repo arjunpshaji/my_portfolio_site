@@ -112,6 +112,15 @@ class PortfolioRepository {
         sort: 2,
         imageUrl: 'assets/images/pub_dev_bg.png',
       ),
+      Project(
+        title: 'Lazy Games',
+        description:
+            'A collection of 9 classic mind and board games — including Sudoku, Tic Tac Toe, Memory Match, Connect Four, and Checkers — with pass-and-play, local Wi-Fi, and online multiplayer support.',
+        projectUrl: 'https://lazyygames.netlify.app/',
+        techStack: 'Flutter, Dart, Supabase, Netlify',
+        sort: 3,
+        imageUrl: 'assets/images/lazyy_games_thumbnail.jpg',
+      ),
     ];
   }
 

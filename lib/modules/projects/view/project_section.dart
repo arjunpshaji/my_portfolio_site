@@ -478,6 +478,9 @@ class _BrutalistProjectSlabState extends State<_BrutalistProjectSlab> {
     if (lowerTitle.contains('invoice') || lowerTitle.contains('pdf')) {
       return 'assets/images/invoice_builder_thumbnail.png';
     }
+    if (lowerTitle.contains('lazy')) {
+      return 'assets/images/lazyy_games_thumbnail.jpg';
+    }
     return null;
   }
 
@@ -540,6 +543,12 @@ class _BrutalistProjectSlabState extends State<_BrutalistProjectSlab> {
 
   Widget _localFallbackAsset() {
     final lowerTitle = widget.project.title.toLowerCase();
+    if (lowerTitle.contains('lazy')) {
+      return Image.asset(
+        'assets/images/lazyy_games_thumbnail.jpg',
+        fit: BoxFit.cover,
+      );
+    }
     if (lowerTitle.contains('invoice') || lowerTitle.contains('pdf')) {
       return Container(
         color: const Color(0xFF0A362F),

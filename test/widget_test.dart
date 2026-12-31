@@ -52,6 +52,7 @@ void main() {
     expect(find.text('PDF INVOICE GENERATOR'), findsOneWidget);
     // Appears in both Selected Work slab and navbar LATEST cell on desktop
     expect(find.text('SIMPLYDATE'), findsWidgets);
+    expect(find.text('LAZY GAMES'), findsWidgets);
     // Ensure project slab contents actually have positive rendered height
     expect(
       tester.getSize(find.text('PDF INVOICE GENERATOR')).height,
@@ -59,6 +60,10 @@ void main() {
     );
     expect(
       tester.getSize(find.text('SIMPLYDATE').first).height,
+      greaterThan(10),
+    );
+    expect(
+      tester.getSize(find.text('LAZY GAMES').first).height,
       greaterThan(10),
     );
     expect(find.text('EXPERIENCE'), findsWidgets);
